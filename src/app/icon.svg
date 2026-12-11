@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>GharSaathi</title>
+  <rect width="64" height="64" rx="14" fill="#0F5E5C"/>
+  <path d="M32 12 10 30h6v20a2 2 0 0 0 2 2h28a2 2 0 0 0 2-2V30h6Z" fill="#FBF7EF"/>
+  <path d="M32 46s-10-6.2-10-13a5.6 5.6 0 0 1 10-3.4A5.6 5.6 0 0 1 42 33c0 6.8-10 13-10 13Z" fill="#E0703A"/>
+</svg>

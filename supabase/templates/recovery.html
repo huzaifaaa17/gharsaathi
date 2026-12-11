@@ -1,0 +1,7 @@
+<h2>Reset your GharSaathi password</h2>
+<p>Enter this code to choose a new password:</p>
+<p style="font-size:28px;font-weight:bold;letter-spacing:6px">{{ .Token }}</p>
+<p>Or use this link:
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery&amp;next=/reset-password">Reset my password</a>
+</p>
+<p>The code expires in 1 hour. If you did not ask to reset your password, ignore this email; your password stays the same.</p>

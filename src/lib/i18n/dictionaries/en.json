@@ -1,0 +1,169 @@
+{
+  "brand": {
+    "name": "GharSaathi",
+    "tagline": "Trusted help at home — verified helpers, nurses and physiotherapists."
+  },
+  "nav": {
+    "findHelp": "Find help",
+    "howItWorks": "How it works",
+    "login": "Log in",
+    "signup": "Sign up",
+    "dashboard": "Dashboard",
+    "logout": "Log out",
+    "account": "Account"
+  },
+  "home": {
+    "heroTitle": "Trusted help for your home and family",
+    "heroBody": "Find identity-checked house helpers, nurses and physiotherapists near you in Pakistan.",
+    "ctaFind": "Find help near me",
+    "ctaProvide": "Offer your services",
+    "trustNote": "GharSaathi reviews CNIC documents manually. This is not NADRA or police verification."
+  },
+  "auth": {
+    "signupTitle": "Create your account",
+    "signupBody": "Create your account with a password. We will email you an 8-digit code to confirm it.",
+    "loginTitle": "Log in",
+    "loginBody": "Log in with your password, or get a one-time code.",
+    "verifyTitle": "Enter your code",
+    "verifyBody": "We sent an 8-digit code to {email}. It expires in 1 hour.",
+    "fullName": "Full name",
+    "email": "Email address",
+    "phone": "Mobile number",
+    "phoneHint": "Pakistani mobile, e.g. 0300 1234567. We will verify it later.",
+    "roleLabel": "I want to…",
+    "roles": {
+      "customer": "Hire help at home",
+      "house_helper": "Work as a house helper",
+      "nurse": "Work as a nurse",
+      "physiotherapist": "Work as a physiotherapist"
+    },
+    "sendCode": "Send code",
+    "verify": "Verify and continue",
+    "resend": "Send a new code",
+    "noAccount": "New to GharSaathi?",
+    "haveAccount": "Already have an account?",
+    "wrongEmail": "Use a different email",
+    "termsNote": "By continuing you agree to our terms and privacy policy.",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "passwordRules": {
+      "length": "At least 8 characters",
+      "lower": "A lowercase letter",
+      "upper": "An uppercase letter",
+      "digit": "A number"
+    },
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "acceptTerms": "I agree to the terms of use and privacy policy.",
+    "createAccount": "Create account",
+    "loginButton": "Log in",
+    "methodLabel": "How do you want to log in?",
+    "methods": {
+      "password": "Password",
+      "emailCode": "Email code",
+      "phoneCode": "Phone code"
+    },
+    "phoneLoginHint": "Works once your mobile number is verified on your account.",
+    "forgotPassword": "Forgot password?",
+    "forgotTitle": "Reset your password",
+    "forgotBody": "Enter your email. If it has an account, we will send an 8-digit code and a reset link.",
+    "sendResetCode": "Send reset code",
+    "resetTitle": "Choose a new password",
+    "resetBody": "You will be logged out on your other devices.",
+    "savePassword": "Save new password",
+    "verifyBodySignup": "We sent an 8-digit code to {email} to confirm your account. It expires in 1 hour.",
+    "verifyBodyRecovery": "If {email} has an account, we sent an 8-digit reset code. It expires in 1 hour.",
+    "verifyBodyPhone": "We sent a 6-digit code by SMS to {phone}.",
+    "alreadyRegisteredNote": "Already registered with this email? Log in or reset your password instead.",
+    "backToLogin": "Back to log in",
+    "notices": {
+      "signed-out": "You have been logged out.",
+      "password-updated": "Your password has been updated."
+    },
+    "linkInvalid": "That link is invalid or has expired. Please request a new one."
+  },
+  "dashboard": {
+    "title": "Your dashboard",
+    "welcome": "Welcome, {name}",
+    "rolesLabel": "Your roles",
+    "verificationTitle": "Identity verification",
+    "verificationPending": "You must complete CNIC verification before booking or offering services.",
+    "comingSoon": "This section is coming in the next milestone."
+  },
+  "roles": {
+    "customer": "Customer",
+    "house_helper": "House helper",
+    "nurse": "Nurse",
+    "physiotherapist": "Physiotherapist",
+    "admin": "Admin"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "invalidCode": "That code is incorrect or has expired.",
+    "noAccount": "No account found for this email. Please sign up first.",
+    "rateLimited": "Too many attempts. Please wait a minute and try again.",
+    "forbidden": "You do not have access to this page.",
+    "invalidCredentials": "Email or password is incorrect.",
+    "weakPassword": "That password is too weak. Use at least 8 characters with upper and lowercase letters and a number.",
+    "samePassword": "Your new password must be different from your current one.",
+    "emailInUse": "An account with this email already exists. Log in or reset your password.",
+    "phoneDisabled": "Phone sign-in is not available yet. Please use your email.",
+    "sessionExpired": "Your session has expired. Please start again.",
+    "reauthRequired": "Please log in again before changing your password."
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "ur": "اردو"
+  },
+  "onboarding": {
+    "title": "Finish setting up your account",
+    "body": "Everyone on GharSaathi verifies their identity. Nurses and physiotherapists also submit their professional qualifications.",
+    "reviewNote": "You can open your dashboard once everything is submitted. Booking and offering services unlock after our team verifies your documents.",
+    "disclaimer": "GharSaathi reviews documents manually. This is not NADRA, police or council verification.",
+    "steps": {
+      "identity": {
+        "title": "CNIC identity verification",
+        "body": "Your CNIC, a selfie and your home address. Stored privately."
+      },
+      "credentials:nurse": {
+        "title": "Nursing qualification and registration",
+        "body": "Your nursing degree or diploma, and your nursing council (PNMC) registration. Both are checked by GharSaathi staff before you can offer nursing."
+      },
+      "credentials:physiotherapist": {
+        "title": "Physiotherapy qualification",
+        "body": "Your physiotherapy degree (e.g. DPT), plus your registration where applicable. Checked by GharSaathi staff before you can offer physiotherapy."
+      },
+      "police": {
+        "title": "Police verification (recommended)",
+        "body": "A police character certificate, confirmed with the issuing authority. Optional — customers see only whether you are police verified."
+      }
+    },
+    "optional": "Optional",
+    "states": {
+      "todo": "To do",
+      "action_needed": "Action needed",
+      "in_review": "Submitted – in review",
+      "done": "Verified"
+    },
+    "start": "Start",
+    "fix": "Update",
+    "view": "View",
+    "continue": "Continue to my dashboard"
+  },
+  "account": {
+    "rolesTitle": "Your roles",
+    "rolesBody": "You can use GharSaathi in more than one way with the same account.",
+    "addRole": "Add",
+    "addRoleNote": "Nurse and physiotherapist roles need professional credentials before you can offer services.",
+    "adminNote": "Admin access is granted only by GharSaathi staff.",
+    "phoneTitle": "Mobile number",
+    "phoneVerified": "Verified",
+    "phoneUnverified": "Not verified",
+    "sendSms": "Send code",
+    "confirmSms": "Confirm",
+    "phoneDisabledNote": "SMS verification will be available soon.",
+    "securityTitle": "Password",
+    "changePassword": "Change password"
+  }
+}
