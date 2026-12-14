@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { availabilitySlotSchema, overlapsExisting, timeOffSchema } from "./schemas";
+import { availabilitySlotSchema, daysOffSchema, overlapsExisting, timeOffSchema, weekdaySchema, wholeDaysOf } from "./schemas";
 
 describe("availabilitySlotSchema", () => {
   it("accepts several weekdays with a valid window", () => {
@@ -36,5 +36,47 @@ describe("overlapsExisting", () => {
   });
   it("allows back-to-back windows", () => {
     expect(overlapsExisting(slots, 1, "13:00", "17:00")).toBe(false);
+  });
+});
+
+describe("daysOffSchema", () => {
+  it("covers whole Karachi days, both dates included", () => {
+    const r = daysOffSchema.safeParse({ startDate: "2026-12-24", endDate: "2026-12-26", reason: " Eid " });
+    expect(r.success).toBe(true);
+    // 24 Dec 00:00 PKT to 27 Dec 00:00 PKT.
+    expect(r.data).toEqual({ startsAt: "2026-12-23T19:00:00.000Z", endsAt: "2026-12-26T19:00:00.000Z", reason: "Eid" });
+  });
+
+  it("allows a single day (same date twice)", () => {
+    const r = daysOffSchema.safeParse({ startDate: "2026-12-31", endDate: "2026-12-31" });
+    expect(r.success).toBe(true);
+    expect(r.data).toMatchObject({ startsAt: "2026-12-30T19:00:00.000Z", endsAt: "2026-12-31T19:00:00.000Z" });
+  });
+
+  it("rejects reversed, missing, impossible and over-a-year ranges", () => {
+    expect(daysOffSchema.safeParse({ startDate: "2026-12-26", endDate: "2026-12-24" }).success).toBe(false);
+    expect(daysOffSchema.safeParse({ startDate: "", endDate: "2026-12-24" }).success).toBe(false);
+    expect(daysOffSchema.safeParse({ startDate: "2026-02-31", endDate: "2026-03-02" }).success).toBe(false);
+    expect(daysOffSchema.safeParse({ startDate: "2026-01-01", endDate: "2027-01-02" }).success).toBe(false);
+  });
+});
+
+describe("wholeDaysOf", () => {
+  it("recognises midnight-to-midnight entries", () => {
+    expect(wholeDaysOf("2026-12-23T19:00:00.000Z", "2026-12-26T19:00:00.000Z")).toEqual({ first: "2026-12-24", last: "2026-12-26" });
+    expect(wholeDaysOf("2026-12-30T19:00:00.000Z", "2026-12-31T19:00:00.000Z")).toEqual({ first: "2026-12-31", last: "2026-12-31" });
+  });
+  it("returns null for time off with specific hours", () => {
+    expect(wholeDaysOf("2026-12-24T04:00:00.000Z", "2026-12-24T09:00:00.000Z")).toBeNull();
+  });
+});
+
+describe("weekdaySchema", () => {
+  it("accepts 0 to 6 only", () => {
+    expect(weekdaySchema.safeParse(0).success).toBe(true);
+    expect(weekdaySchema.safeParse("6").success).toBe(true);
+    expect(weekdaySchema.safeParse(7).success).toBe(false);
+    expect(weekdaySchema.safeParse(-1).success).toBe(false);
+    expect(weekdaySchema.safeParse(1.5).success).toBe(false);
   });
 });

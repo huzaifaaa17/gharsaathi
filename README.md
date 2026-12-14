@@ -112,6 +112,7 @@ University semester project. Built with Next.js and Supabase (PostgreSQL).
 ### Marketplace and bookings
 - Search by service type, city, town, price, rating and availability.
 - Provider profiles with services, weekly availability, badges and reviews.
+- Providers set weekly hours, mark regular days off with one click, clear or reset their schedule, and add time off as whole days or specific hours.
 - Bookings for single visits and packages, with protection against double-booking the same time slot (enforced in PostgreSQL).
 - Permanent and live-in job posts that providers can apply to.
 - Unanswered bookings expire automatically. Confirmed bookings get a reminder 24 hours before they start (pg_cron).

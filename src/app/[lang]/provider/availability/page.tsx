@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/shared/dashboard-shell";
 import { requireRole } from "@/lib/auth/session";
 import { PROVIDER_ROLES } from "@/lib/auth/roles";
 import { getMyAvailability, getMyTimeOff } from "@/features/availability/queries";
-import { AddHoursForm, AddTimeOffForm, TimeOffList, WeeklyHours } from "@/features/availability/components/availability-editor";
+import { AddHoursForm, ClearWeeklyHoursButton, TimeOffForms, TimeOffList, WeeklyHours } from "@/features/availability/components/availability-editor";
 import { AvailabilityCalendar } from "@/features/marketplace/components/availability-calendar";
 import { Suspense } from "react";
 import { PageLoading } from "@/components/shared/page-loading";
@@ -32,21 +32,22 @@ async function ProviderAvailabilityPageContent() {
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Weekly hours</CardTitle>
-            <CardDescription>Pakistan time. Add several blocks for a day if you take a break.</CardDescription>
+            <CardDescription>Pakistan time. Add several blocks for a day if you take a break. Use “Day off” for days you never work.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-6">
             <WeeklyHours slots={slots} />
+            <ClearWeeklyHoursButton disabled={slots.length === 0} />
             <AddHoursForm />
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Time off</CardTitle>
-            <CardDescription>Holidays or days you cannot work. Existing confirmed bookings are not cancelled automatically.</CardDescription>
+            <CardDescription>Holidays or dates you cannot work: whole days or specific hours. Existing confirmed bookings are not cancelled automatically.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-6">
             <TimeOffList items={timeOff} />
-            <AddTimeOffForm />
+            <TimeOffForms />
           </CardContent>
         </Card>
       </div>
