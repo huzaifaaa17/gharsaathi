@@ -22,9 +22,9 @@ export const metadata: Metadata = { title: "Police verification" };
 
 export default function PolicePage() {
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-10">
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-6 sm:py-10">
       <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold text-primary">Police verification</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-primary">Police verification</h1>
         <p className="text-muted-foreground">
           Apply for a police character certificate at your local police service centre (e.g. Police Khidmat Markaz), then
           upload it here. GharSaathi marks you &ldquo;police verified&rdquo; only after a reviewer confirms the certificate

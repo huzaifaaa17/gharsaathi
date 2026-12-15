@@ -47,8 +47,8 @@ async function Dashboard({
   for (const role of user.roles) if (!homes.has(ROLE_HOME[role])) homes.set(ROLE_HOME[role], role);
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-10">
-      <h1 className="text-3xl font-bold text-primary">{t(dict.dashboard.welcome, { name: user.displayName })}</h1>
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-6 sm:py-10">
+      <h1 className="text-2xl sm:text-3xl font-bold text-primary">{t(dict.dashboard.welcome, { name: user.displayName })}</h1>
 
       {error === "forbidden" && (
         <Alert variant="destructive" role="alert">

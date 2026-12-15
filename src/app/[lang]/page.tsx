@@ -57,7 +57,7 @@ function SectionHeading({ eyebrow, title, body, id }: { eyebrow: string; title: 
   return (
     <div className="flex max-w-2xl flex-col gap-3">
       <p className="text-sm font-semibold tracking-wider text-highlight-foreground uppercase">{eyebrow}</p>
-      <h2 id={id} className="text-3xl font-bold text-primary sm:text-4xl">
+      <h2 id={id} className="text-2xl font-bold text-primary sm:text-4xl">
         {title}
       </h2>
       {body && <p className="text-lg text-muted-foreground">{body}</p>}
@@ -73,13 +73,13 @@ async function Hero({ title, body, trustNote }: { title: string; body: string; t
   return (
     <section aria-labelledby="hero-title" className="relative overflow-hidden border-b bg-gradient-to-b from-primary-soft via-background to-background">
       <div aria-hidden className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-highlight/15 blur-3xl" />
-      <Container className="relative grid gap-10 py-14 sm:py-20 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+      <Container className="relative grid gap-10 py-8 sm:py-20 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
         <div className="flex flex-col gap-6">
           <p className="inline-flex w-fit items-center gap-2 rounded-full bg-card px-4 py-1.5 font-medium text-primary shadow-sm ring-1 ring-border">
             <BadgeCheck aria-hidden className="size-5 text-success" />
             Help at home across Pakistan
           </p>
-          <h1 id="hero-title" className="text-4xl font-extrabold tracking-tight text-primary sm:text-5xl lg:text-6xl">
+          <h1 id="hero-title" className="text-3xl font-extrabold tracking-tight text-primary sm:text-5xl lg:text-6xl">
             {title}
           </h1>
           <p className="max-w-xl text-xl text-muted-foreground">{body}</p>
@@ -149,7 +149,7 @@ async function Hero({ title, body, trustNote }: { title: string; body: string; t
 async function Categories() {
   const categories = await getServiceCategories();
   return (
-    <section aria-labelledby="categories-title" className="py-16 sm:py-20">
+    <section aria-labelledby="categories-title" className="py-10 sm:py-20">
       <Container className="flex flex-col gap-10">
         <SectionHeading id="categories-title" eyebrow="Services" title="What kind of help do you need?" body="Choose a service to see providers near you." />
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -201,7 +201,7 @@ async function Categories() {
 // ---------------------------------------------------------------------------
 function Featured() {
   return (
-    <section aria-labelledby="featured-title" className="border-y bg-card/60 py-16 sm:py-20">
+    <section aria-labelledby="featured-title" className="border-y bg-card/60 py-10 sm:py-20">
       <Container className="flex flex-col gap-10">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <SectionHeading id="featured-title" eyebrow="Top rated" title="Providers families trust" body="Highly rated providers whose identity has been checked." />
@@ -273,7 +273,7 @@ function Trust() {
     },
   ];
   return (
-    <section aria-labelledby="trust-title" className="py-16 sm:py-20">
+    <section aria-labelledby="trust-title" className="py-10 sm:py-20">
       <Container className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
         <div className="flex flex-col gap-6 lg:sticky lg:top-28">
           <SectionHeading
@@ -317,7 +317,7 @@ function HowItWorks() {
       <Container className="flex flex-col gap-10">
         <div className="flex max-w-2xl flex-col gap-3">
           <p className="text-sm font-semibold tracking-wider text-highlight uppercase">How it works</p>
-          <h2 id="how-title" className="text-3xl font-bold sm:text-4xl">
+          <h2 id="how-title" className="text-2xl font-bold sm:text-4xl">
             Help at home in four simple steps
           </h2>
         </div>
@@ -351,12 +351,12 @@ function BecomeProvider({ cta }: { cta: string }) {
     "Set your services, prices and working hours, then appear in search.",
   ];
   return (
-    <section id="become-provider" aria-labelledby="provider-title" className="scroll-mt-24 py-16 sm:py-20">
+    <section id="become-provider" aria-labelledby="provider-title" className="scroll-mt-24 py-10 sm:py-20">
       <Container>
-        <div className="grid gap-8 overflow-hidden rounded-3xl bg-highlight-soft p-8 ring-1 ring-highlight/30 sm:p-12 lg:grid-cols-2 lg:items-center">
+        <div className="grid gap-8 overflow-hidden rounded-3xl bg-highlight-soft p-5 sm:p-8 ring-1 ring-highlight/30 sm:p-12 lg:grid-cols-2 lg:items-center">
           <div className="flex flex-col gap-4">
             <p className="text-sm font-semibold tracking-wider text-highlight-foreground uppercase">For house helpers, nurses and physiotherapists</p>
-            <h2 id="provider-title" className="text-3xl font-bold text-primary sm:text-4xl">
+            <h2 id="provider-title" className="text-2xl font-bold text-primary sm:text-4xl">
               Find respectful work with families near you
             </h2>
             <p className="text-lg text-muted-foreground">

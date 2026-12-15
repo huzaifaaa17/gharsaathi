@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Messages" };
 
 export default function MessagesPage() {
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-10">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:py-10">
       <PageHeader title="Messages" description="Only you and the other person can read a conversation. Never share your CNIC, bank details or passwords in chat." />
       <Suspense fallback={<PageLoading />}>
         <Conversations />

@@ -16,9 +16,9 @@ export const metadata: Metadata = { title: "Safety & reports" };
 
 export default function AccountSafetyPage() {
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-10">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-6 sm:py-10">
       <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold text-primary md:text-4xl">Safety & reports</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-primary md:text-4xl">Safety & reports</h1>
         <p className="text-lg text-muted-foreground">
           Reports and complaints you sent to GharSaathi, and people you blocked. Read our{" "}
           <Link href="/safety">safety guidelines</Link>.

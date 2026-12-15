@@ -13,9 +13,9 @@ export const metadata: Metadata = { title: "Notifications" };
 
 export default function NotificationsPage({ searchParams }: PageProps<"/[lang]/notifications">) {
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-10">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:py-10">
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold text-primary md:text-4xl">Notifications</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-primary md:text-4xl">Notifications</h1>
         <p className="text-lg text-muted-foreground">
           Booking updates, messages, verification decisions and reminders. New ones appear here as they happen.
         </p>

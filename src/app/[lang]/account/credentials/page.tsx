@@ -47,9 +47,9 @@ const SERVICE_FOR = { nurse: "Nursing", physiotherapist: "Physiotherapy" } as co
 
 export default function CredentialsPage() {
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-10">
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-6 sm:py-10">
       <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold text-primary">Professional credentials</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-primary">Professional credentials</h1>
         <p className="text-muted-foreground">
           Nurses and physiotherapists must have their qualification (and, for nurses, their council registration)
           approved before offering healthcare services. GharSaathi staff check every document by hand and confirm

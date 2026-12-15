@@ -25,9 +25,9 @@ const FOR_PROVIDERS = [
 
 export default function SafetyPage() {
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-12 px-4 py-10">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-12 px-4 py-6 sm:py-10">
       <header className="flex flex-col gap-3">
-        <h1 className="text-3xl font-bold text-primary md:text-4xl">Safety guidelines</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-primary md:text-4xl">Safety guidelines</h1>
         <p className="max-w-3xl text-lg text-muted-foreground">
           Practical steps for families and providers. GharSaathi staff check CNIC documents and qualifications by hand. This is not NADRA or police
           verification, so please also use your own judgement.

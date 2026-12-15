@@ -155,8 +155,16 @@
   }
   html {
     @apply font-sans;
-    /* 18px base: larger, more readable text for elderly users. */
-    font-size: 112.5%;
+    /* Phones: 15px base so pages fit small screens. Tablets: 16px.
+       Desktop: 18px, larger and more readable for elderly users.
+       (rem media queries always use the browser's 16px, not this value.) */
+    font-size: 93.75%;
+    @media (min-width: 40rem) {
+      font-size: 100%;
+    }
+    @media (min-width: 64rem) {
+      font-size: 112.5%;
+    }
   }
   :focus-visible {
     outline: 3px solid var(--ring);
@@ -167,5 +175,15 @@
       animation-duration: 0.01ms !important;
       transition-duration: 0.01ms !important;
     }
+  }
+}
+
+/* Unlayered so it beats the text-base utility: iOS zooms into form fields
+   whose text is under 16px, so keep them at 16px on phones. */
+@media (max-width: 39.99rem) {
+  input:not([type="checkbox"], [type="radio"]),
+  textarea,
+  select {
+    font-size: 16px;
   }
 }

@@ -33,7 +33,7 @@ export const metadata: Metadata = { title: "Provider profile" };
 
 export default function ProviderPublicPage({ params }: PageProps<"/[lang]/providers/[providerId]">) {
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-5 sm:py-8">
       <nav aria-label="Breadcrumb" className="text-sm">
         <Link href="/find" className="text-primary underline-offset-4 hover:underline">
           ← Find help

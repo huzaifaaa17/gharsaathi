@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function SectionPage({ params, searchParams }: Props) {
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-8">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-5 sm:py-8">
       <Suspense fallback={<PageLoading />}>
         <Section params={params} searchParams={searchParams} />
       </Suspense>

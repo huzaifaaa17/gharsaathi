@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function FindPage({ searchParams }: PageProps<"/[lang]/find">) {
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-8">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-5 sm:py-8">
       <PageHeader title="Find help" description="Every provider listed here has had their CNIC identity checked by GharSaathi staff. Healthcare providers also have approved qualifications." />
       <nav aria-label="Marketplace sections">
         <ul className="flex flex-wrap gap-2">

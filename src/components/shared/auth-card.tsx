@@ -32,7 +32,7 @@ export function AuthCard({
           <BrandMark className="bg-primary-foreground text-primary" />
           GharSaathi
         </div>
-        <p className="text-3xl leading-snug font-bold">Trusted help at home, for your family.</p>
+        <p className="text-2xl sm:text-3xl leading-snug font-bold">Trusted help at home, for your family.</p>
         <p className="text-lg text-primary-foreground/85">House helpers, nurses and physiotherapists across Pakistan.</p>
         <ul className="flex flex-col gap-4">
           {TRUST_POINTS.map((p) => (
@@ -49,9 +49,9 @@ export function AuthCard({
         </p>
       </aside>
 
-      <section className="flex w-full flex-col gap-6 rounded-3xl border bg-card p-6 shadow-sm sm:p-8">
+      <section className="flex w-full flex-col gap-6 rounded-3xl border bg-card p-4 shadow-sm sm:p-8">
         <header className="flex flex-col gap-2">
-          <h1 className="text-3xl font-bold text-primary">{title}</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-primary">{title}</h1>
           {description && <div className="text-lg text-muted-foreground">{description}</div>}
         </header>
         <div>{children}</div>
