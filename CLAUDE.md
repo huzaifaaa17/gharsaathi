@@ -58,6 +58,14 @@ For a production server on port 3100 against local Supabase, set `NEXT_PUBLIC_SU
 
 Seed accounts (local only): `customer@`, `helper@`, `nurse@`, `physio@`, `admin@gharsaathi.test`, password `GharSaathi-dev-2026!`. `admin.spec.ts` unlists the physio, so later specs use the nurse.
 
+## CI and Docker
+
+- `.github/workflows/ci.yml` runs checks, gitleaks, pgTAP plus the race test, and e2e on a local Supabase in the runner. No GitHub secrets are needed.
+- `.github/workflows/docker.yml` builds, smoke-tests and scans the image with Trivy. It publishes to ghcr.io only when the repository variables `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `DOCKER_SITE_URL` are set.
+- `next build` prerenders using data from Supabase, so a Docker build needs a reachable database. Build locally with `docker build --network=host` (host networking) against local Supabase.
+- `output: "standalone"` is enabled only when `NEXT_OUTPUT=standalone` (set in the Dockerfile).
+- In route handlers on a self-hosted server, `request.nextUrl.origin` is the bind address (`0.0.0.0:3000`). Use relative redirects.
+
 ## Working style
 
 - Proceed step by step. Run lint, typecheck, unit, pgTAP and relevant e2e tests before saying work is done, and report failures honestly.

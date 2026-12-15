@@ -1,0 +1,128 @@
+# Builds the production Docker image, scans it for vulnerabilities and, on
+# main, publishes it to GitHub Container Registry (ghcr.io). Kubernetes and
+# other hosts pull this image; Vercel keeps building from source as before.
+#
+# `next build` prerenders pages with data from Supabase, so the build needs a
+# reachable database, exactly like a Vercel build:
+#  * Repository VARIABLES set (Settings -> Secrets and variables -> Actions ->
+#    Variables): NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+#    and DOCKER_SITE_URL. These are public values that every browser already
+#    receives, so they are variables, not secrets. The image is built against
+#    hosted Supabase and published to ghcr.io on main.
+#  * Not set: a throwaway local Supabase is started in the runner; the image is
+#    built, tested and scanned but not published (it would point at localhost).
+name: Docker
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  image:
+    name: Build, scan and publish image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write # push to ghcr.io with the built-in GITHUB_TOKEN
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Image name (registry names must be lower case)
+        env:
+          HOSTED_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+        run: |
+          if [ -n "$HOSTED_URL" ]; then echo "PUBLISHABLE=true" >> "$GITHUB_ENV"; else echo "PUBLISHABLE=false" >> "$GITHUB_ENV"; fi
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+          echo "SHA_TAG=sha-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@v7
+        if: env.PUBLISHABLE == 'false'
+        with:
+          node-version: 24
+          cache: npm
+      - name: Start local Supabase (no hosted variables set)
+        if: env.PUBLISHABLE == 'false'
+        run: |
+          npm ci
+          npx supabase start -x studio,edge-runtime,vector,logflare
+
+      # Host networking lets the build and the container reach Supabase on
+      # the runner's 127.0.0.1 (local mode); in hosted mode it changes nothing.
+      - uses: docker/setup-buildx-action@v4
+        with:
+          buildkitd-flags: --allow-insecure-entitlement network.host
+
+      - name: Tags and labels
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=sha,prefix=sha-,format=short
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true # keep it in the local Docker daemon so it can be tested and scanned
+          network: host
+          allow: network.host
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: |
+            NEXT_PUBLIC_SUPABASE_URL=${{ vars.NEXT_PUBLIC_SUPABASE_URL || 'http://127.0.0.1:54321' }}
+            NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH' }}
+            NEXT_PUBLIC_SITE_URL=${{ vars.DOCKER_SITE_URL || 'http://localhost:3000' }}
+            NEXT_PUBLIC_PHONE_AUTH_ENABLED=false
+
+      - name: Smoke test the container
+        run: |
+          docker run -d --name app --network host "$IMAGE:$SHA_TAG"
+          for _ in $(seq 1 30); do
+            if curl -sf http://localhost:3000/api/health; then
+              echo
+              # The home page must render too, not just the health route.
+              curl -sf -o /dev/null http://localhost:3000/ && echo "home page OK" && exit 0
+            fi
+            sleep 1
+          done
+          docker logs app
+          exit 1
+
+      - name: Container is not running as root
+        run: test "$(docker exec app id -u)" != "0"
+
+      # Fails on HIGH/CRITICAL vulnerabilities that already have a fix.
+      # Pinned to a commit because this action's tags were once hijacked.
+      - name: Vulnerability scan (Trivy)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}:${{ env.SHA_TAG }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+      - name: Log in to GitHub Container Registry
+        if: env.PUBLISHABLE == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish
+        if: env.PUBLISHABLE == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: docker push --all-tags "$IMAGE"

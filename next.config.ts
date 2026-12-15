@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // The Docker image runs the self-contained `.next/standalone` server. Only the
+  // Dockerfile turns this on (Vercel and local Windows builds don't need it).
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   experimental: {
     agentFeedback: true,
   },

@@ -22,10 +22,14 @@ export default defineConfig({
     { name: "mobile", use: { ...devices["Pixel 7"], channel } },
     { name: "desktop", use: { ...devices["Desktop Chrome"], channel } },
   ],
-  webServer: {
-    command: "npm run dev",
-    url: baseURL,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  // With E2E_BASE_URL the server is already running (local production build, CI,
+  // a Docker container), so Playwright must not start `next dev` itself.
+  webServer: process.env.E2E_BASE_URL
+    ? undefined
+    : {
+        command: "npm run dev",
+        url: baseURL,
+        reuseExistingServer: !process.env.CI,
+        timeout: 120_000,
+      },
 });

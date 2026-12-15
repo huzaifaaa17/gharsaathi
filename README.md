@@ -149,6 +149,21 @@ University semester project. Built with Next.js and Supabase (PostgreSQL).
 
 ---
 
+## CI/CD and Docker
+
+- **CI (GitHub Actions, `.github/workflows/ci.yml`)** runs on every push and pull request:
+  - lint, typecheck, unit tests and `npm audit`;
+  - a gitleaks scan of the whole git history for leaked secrets;
+  - pgTAP database tests and the double-booking race test, on a throwaway local Supabase;
+  - Playwright end-to-end tests against a production build.
+- **CD:** Vercel deploys `main` automatically.
+- **Docker (`Dockerfile`, `.github/workflows/docker.yml`):**
+  - multi-stage build of the Next.js standalone server;
+  - runs as a non-root user, with npm removed and Debian security fixes applied;
+  - built-in health check on `/api/health`.
+  - CI builds the image, smoke-tests it and scans it with Trivy, then publishes it to `ghcr.io` from `main`.
+- **Dependabot** opens grouped weekly update pull requests.
+
 ## Tech stack
 
 | Area | Tools |
