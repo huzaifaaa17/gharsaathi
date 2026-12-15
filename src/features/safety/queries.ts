@@ -26,13 +26,14 @@ export async function getMyBlockedIds(): Promise<Set<string>> {
  * viewer blocked them, and whether contact is possible at all (a block in
  * either direction stops it, without revealing who blocked whom).
  */
-export async function getContactState(otherId: string): Promise<{ iBlocked: boolean; canContact: boolean }> {
+export async function getContactState(otherId: string): Promise<{ iBlocked: boolean; canContact: boolean; deleted: boolean }> {
   const user = await getCurrentUser();
-  if (!user || user.id === otherId) return { iBlocked: false, canContact: true };
+  if (!user || user.id === otherId) return { iBlocked: false, canContact: true, deleted: false };
   const supabase = await createClient();
-  const [{ count }, { data: can }] = await Promise.all([
+  const [{ count }, { data: can }, { data: profile }] = await Promise.all([
     supabase.from("user_blocks").select("blocked_id", { count: "exact", head: true }).eq("blocker_id", user.id).eq("blocked_id", otherId),
     supabase.rpc("can_contact", { p_other: otherId }),
+    supabase.from("profiles").select("deleted_at").eq("id", otherId).maybeSingle(),
   ]);
-  return { iBlocked: (count ?? 0) > 0, canContact: can ?? true };
+  return { iBlocked: (count ?? 0) > 0, canContact: can ?? true, deleted: Boolean(profile?.deleted_at) };
 }

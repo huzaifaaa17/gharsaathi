@@ -22,7 +22,7 @@ Marketplace for domestic help and home healthcare in Pakistan (university projec
 
 - The hosted Supabase project is on the free plan. **Do not apply DDL to it through MCP** (`apply_migration`, DDL via `execute_sql`). Read-only queries, advisors and listings are fine.
 - Hosted changes are applied by the user, who pastes SQL files from `supabase/manual/` into the Dashboard SQL Editor. When adding a migration, also create the matching `supabase/manual/hosted-apply-part-N.sql` (migration body plus a `supabase_migrations.schema_migrations` insert) and rehearse it locally first.
-- `supabase/manual/new-project/01…09` rebuild an empty project from scratch. Keep that folder in sync when adding migrations.
+- `supabase/manual/new-project/01…11` rebuild an empty project from scratch (12 creates the first admin). Keep that folder in sync when adding migrations.
 - Never handle the user's secrets (DB password, SMTP/API keys, access tokens), and never ask the user to paste them.
 
 ## Next.js 16 notes (this is not the Next.js in your training data)

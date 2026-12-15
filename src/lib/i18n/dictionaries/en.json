@@ -78,7 +78,8 @@
     "backToLogin": "Back to log in",
     "notices": {
       "signed-out": "You have been logged out.",
-      "password-updated": "Your password has been updated."
+      "password-updated": "Your password has been updated.",
+      "account-deleted": "Your account has been deleted. Thank you for using GharSaathi."
     },
     "linkInvalid": "That link is invalid or has expired. Please request a new one."
   },
@@ -157,12 +158,26 @@
     "addRole": "Add",
     "addRoleNote": "Nurse and physiotherapist roles need professional credentials before you can offer services.",
     "adminNote": "Admin access is granted only by GharSaathi staff.",
+    "removeRole": "Remove",
+    "removeRoleLabel": "Remove the {role} role",
+    "removeRoleConfirm": "Remove the {role} role?",
+    "removeRoleProviderBody": "Your profile and services for this role are hidden from customers. Past bookings, reviews and chats stay visible to the people involved. You can add the role back later.",
+    "removeRoleCustomerBody": "You will no longer book or post jobs as a customer. Past bookings, reviews and chats stay visible to the people involved. You can add the role back later.",
+    "removeRoleConfirmButton": "Yes, remove role",
+    "removeRoleDone": "{role} role removed.",
+    "removeRoleNote": "You can remove a role you no longer use. Finish or cancel its pending and confirmed bookings first. Your only role cannot be removed.",
     "phoneTitle": "Mobile number",
     "phoneVerified": "Verified",
     "phoneUnverified": "Not verified",
     "sendSms": "Send code",
     "confirmSms": "Confirm",
     "phoneDisabledNote": "SMS verification will be available soon.",
+    "deleteTitle": "Delete account",
+    "deleteBody": "Permanently delete your GharSaathi account. This cannot be undone.",
+    "deleteErased": "Erased: your name, photo, phone, CNIC and verification documents, addresses, profile, services, hours, favourites, blocks, notifications and roles. You are signed out and cannot log in again.",
+    "deleteKept": "Kept for the other people involved, shown as \"Deleted user\": past bookings, chats, reviews, reports and job history.",
+    "deleteBlocked": "Before deleting, finish or cancel pending and confirmed bookings, close open job posts and withdraw active job applications. You can sign up again later with the same email as a new account.",
+    "deleteAdmin": "Admin accounts cannot be deleted here. Ask another admin to remove your admin role first.",
     "securityTitle": "Password",
     "changePassword": "Change password"
   }

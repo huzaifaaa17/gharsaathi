@@ -23,7 +23,21 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "addresses": {
+            "account_deletions": {
+                  Row: {
+                    "deleted_at": string,"roles": (Database["public"]['Enums']["app_role"])[],"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "deleted_at"?: string,"roles"?: (Database["public"]['Enums']["app_role"])[],"user_id": string
+                  }
+                  Update: {
+                    "deleted_at"?: string,"roles"?: (Database["public"]['Enums']["app_role"])[],"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"addresses": {
                   Row: {
                     "address_line": string,"area_id": number | null,"area_name": string,"city_id": number,"created_at": string,"id": string,"is_primary": boolean,"label": string,"landmark": string | null,"updated_at": string,"user_id": string
                   }
@@ -461,14 +475,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "area_id": number | null,"area_name": string | null,"avatar_path": string | null,"city_id": number | null,"created_at": string,"display_name": string,"id": string,"locale": Database["public"]['Enums']["app_locale"],"suspended_at": string | null,"suspension_reason": string | null,"updated_at": string
+                    "area_id": number | null,"area_name": string | null,"avatar_path": string | null,"city_id": number | null,"created_at": string,"deleted_at": string | null,"display_name": string,"id": string,"locale": Database["public"]['Enums']["app_locale"],"suspended_at": string | null,"suspension_reason": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "area_id"?: number | null,"area_name"?: string | null,"avatar_path"?: string | null,"city_id"?: number | null,"created_at"?: string,"display_name": string,"id": string,"locale"?: Database["public"]['Enums']["app_locale"],"suspended_at"?: string | null,"suspension_reason"?: string | null,"updated_at"?: string
+                    "area_id"?: number | null,"area_name"?: string | null,"avatar_path"?: string | null,"city_id"?: number | null,"created_at"?: string,"deleted_at"?: string | null,"display_name": string,"id": string,"locale"?: Database["public"]['Enums']["app_locale"],"suspended_at"?: string | null,"suspension_reason"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "area_id"?: number | null,"area_name"?: string | null,"avatar_path"?: string | null,"city_id"?: number | null,"created_at"?: string,"display_name"?: string,"id"?: string,"locale"?: Database["public"]['Enums']["app_locale"],"suspended_at"?: string | null,"suspension_reason"?: string | null,"updated_at"?: string
+                    "area_id"?: number | null,"area_name"?: string | null,"avatar_path"?: string | null,"city_id"?: number | null,"created_at"?: string,"deleted_at"?: string | null,"display_name"?: string,"id"?: string,"locale"?: Database["public"]['Enums']["app_locale"],"suspended_at"?: string | null,"suspension_reason"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -776,6 +790,11 @@ isOneToOne: false
 "create_package_booking":
 { Args: { "p_address_id": string,"p_note"?: string,"p_service_id": string,"p_session_starts": (string)[] }; Returns: string
                            },
+"delete_my_account":
+{ Args: { "p_confirm": string }; Returns: {
+              "bucket_id": string,"path": string
+            }[]
+                           },
 "expire_stale_bookings":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
@@ -836,6 +855,9 @@ isOneToOne: false
                            },
 "propose_reschedule":
 { Args: { "p_booking_id": string,"p_new_starts_at": string,"p_note"?: string }; Returns: string
+                           },
+"remove_my_role":
+{ Args: { "p_role": Database["public"]['Enums']["app_role"] }; Returns: undefined
                            },
 "reply_to_review":
 { Args: { "p_reply": string,"p_review_id": string }; Returns: undefined

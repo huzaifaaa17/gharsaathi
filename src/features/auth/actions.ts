@@ -6,6 +6,7 @@ import type { AuthError } from "@supabase/supabase-js";
 import { mapAuthError, type AuthActionResult, type AuthErrorKey } from "./errors";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth/session";
+import { dbFailure, failure, type ActionResult } from "@/lib/action-result";
 import { PHONE_AUTH_ENABLED, authConfirmUrl } from "./config";
 import { clearPendingOtp, getPendingOtp, rememberPendingOtp } from "./pending-otp";
 import { landingPath } from "./landing";
@@ -267,6 +268,23 @@ export async function confirmPhoneVerificationAction(input: PhoneVerificationInp
     return fail(key === "rateLimited" ? key : "invalidCode");
   }
   revalidatePath("/account");
+  return { ok: true };
+}
+
+/**
+ * Removes one of the user's own roles (e.g. a customer who no longer works as a
+ * house helper). The database refuses the admin role, the last remaining role
+ * and roles with unfinished work, and keeps all past activity for others.
+ */
+export async function removeRoleAction(role: string): Promise<ActionResult> {
+  await requireUser();
+  const parsed = requestRoleSchema.safeParse({ role });
+  if (!parsed.success) return failure("Choose a valid role.");
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("remove_my_role", { p_role: parsed.data.role });
+  if (error) return dbFailure(error);
+  revalidatePath("/", "layout");
   return { ok: true };
 }
 

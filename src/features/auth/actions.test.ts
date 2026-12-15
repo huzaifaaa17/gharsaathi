@@ -352,3 +352,36 @@ describe("requestRoleAction", () => {
     expect(rpc).not.toHaveBeenCalled();
   });
 });
+
+describe("removeRoleAction", () => {
+  it("refuses admin and unknown roles without touching the database", async () => {
+    expect(await actions.removeRoleAction("admin")).toEqual({ ok: false, error: "Choose a valid role." });
+    expect(await actions.removeRoleAction("superuser")).toEqual({ ok: false, error: "Choose a valid role." });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("removes the role through the database function", async () => {
+    rpc.mockResolvedValueOnce({ data: null, error: null });
+    expect(await actions.removeRoleAction("house_helper")).toEqual({ ok: true });
+    expect(rpc).toHaveBeenCalledWith("remove_my_role", { p_role: "house_helper" });
+  });
+
+  it("shows the database's reason when unfinished work blocks it", async () => {
+    rpc.mockResolvedValueOnce({
+      data: null,
+      error: { code: "55000", message: "Finish or cancel your pending and confirmed bookings for this work first." },
+    });
+    expect(await actions.removeRoleAction("house_helper")).toEqual({
+      ok: false,
+      error: "Finish or cancel your pending and confirmed bookings for this work first.",
+    });
+  });
+
+  it("requires a signed-in user", async () => {
+    requireUser.mockImplementationOnce(async () => {
+      throw new RedirectError("/login");
+    });
+    expect(await redirectOf(actions.removeRoleAction("customer"))).toBe("/login");
+    expect(rpc).not.toHaveBeenCalled();
+  });
+});

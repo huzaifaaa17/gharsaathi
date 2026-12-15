@@ -42,7 +42,7 @@ async function LoginWithParams({
   const { next, notice, error } = await searchParams;
   const safe = typeof next === "string" ? safeNextPath(next) : undefined;
   const noticeText =
-    notice === "signed-out" || notice === "password-updated" ? dict.auth.notices[notice] : null;
+    notice === "signed-out" || notice === "password-updated" || notice === "account-deleted" ? dict.auth.notices[notice] : null;
 
   return (
     <div className="flex flex-col gap-4">

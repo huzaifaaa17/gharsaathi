@@ -12,6 +12,10 @@ type Props = {
   action: () => Promise<ActionResult<unknown>>;
   children: ReactNode;
   confirm?: string;
+  /** Extra explanation shown under the confirmation title. */
+  confirmDescription?: string;
+  /** Text of the confirm button (default "Yes, continue"). */
+  confirmLabel?: string;
   success?: string;
   variant?: "default" | "outline" | "secondary" | "ghost" | "destructive" | "link";
   size?: "default" | "sm";
@@ -21,7 +25,18 @@ type Props = {
 };
 
 /** One-click Server Action with optional confirmation, a toast and a refresh. */
-export function ActionButton({ action, children, confirm, success, variant = "default", size = "default", redirectTo, className }: Props) {
+export function ActionButton({
+  action,
+  children,
+  confirm,
+  confirmDescription,
+  confirmLabel,
+  success,
+  variant = "default",
+  size = "default",
+  redirectTo,
+  className,
+}: Props) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const ask = useConfirm();
@@ -34,7 +49,16 @@ export function ActionButton({ action, children, confirm, success, variant = "de
       disabled={pending}
       aria-busy={pending}
       onClick={async () => {
-        if (confirm && !(await ask({ title: confirm, destructive: looksDestructive(confirm) || variant === "destructive" }))) return;
+        if (
+          confirm &&
+          !(await ask({
+            title: confirm,
+            description: confirmDescription,
+            confirmLabel,
+            destructive: looksDestructive(confirm) || variant === "destructive",
+          }))
+        )
+          return;
         start(async () => {
           const result = await action();
           if (!result.ok) {

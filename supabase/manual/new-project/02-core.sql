@@ -1,4 +1,4 @@
--- GharSaathi NEW PROJECT setup, file 02 of 09. Paste into Dashboard > SQL Editor and click Run (one run).
+-- GharSaathi NEW PROJECT setup, file 02 of 11. Paste into Dashboard > SQL Editor and click Run (one run).
 -- For an EMPTY project only. Run the files in number order. Nothing here deletes data.
 
 create schema if not exists supabase_migrations;

@@ -6,6 +6,10 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageLoading } from "@/components/shared/page-loading";
 import { AddRoleButtons } from "@/features/auth/components/add-role-buttons";
+import { ActionButton } from "@/components/shared/action-button";
+import { removeRoleAction } from "@/features/auth/actions";
+import { t } from "@/lib/i18n/interpolate";
+import { DeleteAccountForm } from "@/features/account/components/delete-account-form";
 import { PhoneVerificationForm } from "@/features/auth/components/phone-verification-form";
 import { PHONE_AUTH_ENABLED } from "@/features/auth/config";
 import { formatPakistaniMobile } from "@/features/auth/phone";
@@ -46,13 +50,34 @@ async function Account({ dict }: { dict: Dictionary }) {
           <CardDescription>{dict.account.rolesBody}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <div className="flex flex-wrap gap-2">
-            {user.roles.map((role) => (
-              <Badge key={role} variant="secondary" className="text-sm">
-                {dict.roles[role]}
-              </Badge>
-            ))}
-          </div>
+          <ul className="flex flex-col gap-2">
+            {user.roles.map((role) => {
+              const name = dict.roles[role];
+              const removable = role !== "admin" && user.roles.length > 1;
+              return (
+                <li key={role} className="flex min-h-11 items-center justify-between gap-3 rounded-lg border px-3 py-1.5">
+                  <Badge variant="secondary" className="text-sm">
+                    {name}
+                  </Badge>
+                  {removable && (
+                    <ActionButton
+                      variant="ghost"
+                      size="sm"
+                      action={removeRoleAction.bind(null, role)}
+                      confirm={t(dict.account.removeRoleConfirm, { role: name })}
+                      confirmDescription={role === "customer" ? dict.account.removeRoleCustomerBody : dict.account.removeRoleProviderBody}
+                      confirmLabel={dict.account.removeRoleConfirmButton}
+                      success={t(dict.account.removeRoleDone, { role: name })}
+                    >
+                      <span aria-hidden>{dict.account.removeRole}</span>
+                      <span className="sr-only">{t(dict.account.removeRoleLabel, { role: name })}</span>
+                    </ActionButton>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {user.roles.length > 1 && <p className="text-sm text-muted-foreground">{dict.account.removeRoleNote}</p>}
           <AddRoleButtons missing={[...missing]} dict={dict.auth.roles} errors={dict.errors} />
           <p className="text-sm text-muted-foreground">{dict.account.addRoleNote}</p>
           <p className="text-sm text-muted-foreground">{dict.account.adminNote}</p>
@@ -93,6 +118,27 @@ async function Account({ dict }: { dict: Dictionary }) {
           <Link href="/reset-password" className={buttonVariants({ variant: "outline" })}>
             {dict.account.changePassword}
           </Link>
+        </CardContent>
+      </Card>
+
+      <Card className="border-destructive/40">
+        <CardHeader>
+          <CardTitle className="text-destructive">{dict.account.deleteTitle}</CardTitle>
+          <CardDescription>{dict.account.deleteBody}</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          {user.roles.includes("admin") ? (
+            <p className="text-sm text-muted-foreground">{dict.account.deleteAdmin}</p>
+          ) : (
+            <>
+              <ul className="flex list-disc flex-col gap-2 ps-5 text-sm text-muted-foreground">
+                <li>{dict.account.deleteErased}</li>
+                <li>{dict.account.deleteKept}</li>
+                <li>{dict.account.deleteBlocked}</li>
+              </ul>
+              <DeleteAccountForm />
+            </>
+          )}
         </CardContent>
       </Card>
     </>

@@ -36,7 +36,9 @@ async function Conversation({ params }: { params: PageProps<"/[lang]/messages/[c
   const name = conversation.counterpartName;
   const closedReason = contact.canContact
     ? null
-    : contact.iBlocked
+    : contact.deleted
+      ? "This person deleted their account. You can still read your past messages."
+      : contact.iBlocked
       ? `You blocked ${name}. Unblock them to send messages again.`
       : "You can no longer send messages in this conversation.";
   return (
