@@ -1,0 +1,6 @@
+# Reviewed false positives (gitleaks fingerprints: commit:file:rule:line).
+#
+# The default LOCAL Supabase CLI publishable key, identical on every machine
+# and only valid against `supabase start` on localhost. Not a secret; the
+# workflow now reads it from `supabase status` instead.
+6a4f0044c1cc79b608c48f181d5fcfbb238f1593:.github/workflows/docker.yml:generic-api-key:87

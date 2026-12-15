@@ -7,7 +7,15 @@
 #   * round type "raw": two privileged sessions UPDATE status = 'confirmed'
 # Exactly one confirmation may win in every round; the loser must fail with
 # 55000 (already auto-rejected), GS004 (calendar guard) or 23P01 (exclusion
-# constraint). Any round with two confirmed bookings, or a deadlock, fails.
+# constraint). Any round with two confirmed bookings fails.
+#
+# Deadlocks: the app path (respond_to_booking) takes the provider calendar lock
+# BEFORE any row lock, so a deadlock there fails the test. A raw superuser
+# UPDATE locks the row before any trigger can run, so two of them can
+# occasionally deadlock; Postgres then aborts one (40P01) and the other wins,
+# which is still exactly one confirmation. Users cannot run raw UPDATEs
+# (bookings has no UPDATE grant for authenticated), so in raw rounds 40P01
+# counts as a refusal.
 #
 # All fixtures are dummy accounts with random ids; they are removed at the end.
 # Usage: bash supabase/tests/concurrency/booking-race.sh [rounds]
@@ -105,7 +113,9 @@ SQL
 }
 
 classify() {
-  if grep -q "40P01" <<<"$1"; then echo "DEADLOCK"
+  # $2 = round kind. Raw superuser UPDATEs may legitimately deadlock (see top).
+  if grep -q "40P01" <<<"$1"; then
+    if [[ "$2" == raw ]]; then echo "refused(40P01)"; else echo "DEADLOCK"; fi
   elif grep -qE "ERROR:  +(55000|GS004|23P01)" <<<"$1"; then echo "refused($(grep -oE 'ERROR:  +[0-9A-Z]{5}' <<<"$1" | awk '{print $2}' | head -1))"
   elif grep -q "ERROR" <<<"$1"; then echo "UNEXPECTED: $(grep ERROR <<<"$1" | head -1)"
   elif grep -q "confirmed" <<<"$1"; then echo "confirmed"
@@ -122,7 +132,7 @@ for ((i = 1; i <= ROUNDS; i++)); do
   ${kind}_session "$B2" >"$out2" &
   p2=$!
   wait "$p1" "$p2"
-  r1="$(classify "$(cat "$out1")")"; r2="$(classify "$(cat "$out2")")"
+  r1="$(classify "$(cat "$out1")" "$kind")"; r2="$(classify "$(cat "$out2")" "$kind")"
   rm -f "$out1" "$out2"
   confirmed="$("${PSQL[@]}" -c "select count(*) from public.bookings where id in ('$B1', '$B2') and status = 'confirmed'")"
   status="ok"

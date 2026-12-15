@@ -54,7 +54,9 @@ jobs:
           fetch-depth: 0 # scan the whole history, not just the last commit
       - name: Scan git history for leaked keys and passwords
         run: >
-          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1
+          docker run --rm -v "$PWD:/repo"
+          -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo
+          ghcr.io/gitleaks/gitleaks:v8.30.1
           git /repo --redact --no-banner
 
   database:

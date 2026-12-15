@@ -37,11 +37,22 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Image name (registry names must be lower case)
+      - name: Image name and Supabase target
         env:
           HOSTED_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          HOSTED_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          SITE_URL: ${{ vars.DOCKER_SITE_URL }}
         run: |
-          if [ -n "$HOSTED_URL" ]; then echo "PUBLISHABLE=true" >> "$GITHUB_ENV"; else echo "PUBLISHABLE=false" >> "$GITHUB_ENV"; fi
+          if [ -n "$HOSTED_URL" ]; then
+            {
+              echo "PUBLISHABLE=true"
+              echo "SB_URL=$HOSTED_URL"
+              echo "SB_KEY=$HOSTED_KEY"
+              echo "APP_SITE_URL=${SITE_URL:-http://localhost:3000}"
+            } >> "$GITHUB_ENV"
+          else
+            echo "PUBLISHABLE=false" >> "$GITHUB_ENV"
+          fi
           echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
           echo "SHA_TAG=sha-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
 
@@ -55,11 +66,21 @@ jobs:
         run: |
           npm ci
           npx supabase start -x studio,edge-runtime,vector,logflare
+          # Read the local URL and key from the CLI instead of hardcoding them.
+          eval "$(npx supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY)=')"
+          {
+            echo "SB_URL=$API_URL"
+            echo "SB_KEY=$PUBLISHABLE_KEY"
+            echo "APP_SITE_URL=http://localhost:3000"
+          } >> "$GITHUB_ENV"
 
       # Host networking lets the build and the container reach Supabase on
       # the runner's 127.0.0.1 (local mode); in hosted mode it changes nothing.
+      # driver-opts puts the BuildKit container itself on the runner's network;
+      # without it "host" would only mean BuildKit's own container network.
       - uses: docker/setup-buildx-action@v4
         with:
+          driver-opts: network=host
           buildkitd-flags: --allow-insecure-entitlement network.host
 
       - name: Tags and labels
@@ -83,9 +104,9 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
           build-args: |
-            NEXT_PUBLIC_SUPABASE_URL=${{ vars.NEXT_PUBLIC_SUPABASE_URL || 'http://127.0.0.1:54321' }}
-            NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH' }}
-            NEXT_PUBLIC_SITE_URL=${{ vars.DOCKER_SITE_URL || 'http://localhost:3000' }}
+            NEXT_PUBLIC_SUPABASE_URL=${{ env.SB_URL }}
+            NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${{ env.SB_KEY }}
+            NEXT_PUBLIC_SITE_URL=${{ env.APP_SITE_URL }}
             NEXT_PUBLIC_PHONE_AUTH_ENABLED=false
 
       - name: Smoke test the container
