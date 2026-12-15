@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/shared/dashboard-shell";
 import { UserAvatar } from "@/components/shared/user-avatar";
+import { AccountStatusBadge } from "@/components/shared/account-status-badge";
 import { formatKarachi, formatPKR } from "@/lib/i18n/format";
 import { ENGAGEMENT_LABELS, isEmployment } from "@/features/services/labels";
 import { BOOKING_STATUS_LABELS, BOOKING_STATUS_VARIANT, type BookingStatus } from "../status";
@@ -46,8 +47,11 @@ export function BookingList({
           >
             <UserAvatar name={b.counterpartName} url={b.counterpartAvatarUrl} size="sm" />
             <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <p className="font-medium">
-                {b.serviceTitle ?? b.categoryName} · {b.counterpartName}
+              <p className="flex flex-wrap items-center gap-2 font-medium">
+                <span>
+                  {b.serviceTitle ?? b.categoryName} · {b.counterpartName}
+                </span>
+                <AccountStatusBadge status={b.counterpartStatus} />
               </p>
               <p className="text-sm text-muted-foreground">{bookingWhen(b)}</p>
               <p className="text-sm text-muted-foreground">

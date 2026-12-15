@@ -115,8 +115,13 @@ export type AdminUserRow = {
   phone: string | null;
   roles: AppRole[];
   identityStatus: Enums<"verification_status">;
+  /** Only while the suspension is running (null once it has ended). */
   suspendedAt: string | null;
+  /** End of a running timed suspension; null = until reinstated (or not suspended). */
+  suspendedUntil: string | null;
+  isSuspended: boolean;
   suspensionReason: string | null;
+  deletedAt: string | null;
   createdAt: string;
   lastSignInAt: string | null;
 };
@@ -129,7 +134,10 @@ type UserRpcRow = {
   roles: AppRole[];
   identity_status: Enums<"verification_status">;
   suspended_at: string | null;
+  suspended_until: string | null;
+  is_suspended: boolean;
   suspension_reason: string | null;
+  deleted_at: string | null;
   created_at: string;
   last_sign_in_at: string | null;
   total_count: number;
@@ -143,7 +151,10 @@ const toUser = (r: UserRpcRow): AdminUserRow => ({
   roles: r.roles ?? [],
   identityStatus: r.identity_status,
   suspendedAt: r.suspended_at,
+  suspendedUntil: r.suspended_until,
+  isSuspended: Boolean(r.is_suspended),
   suspensionReason: r.suspension_reason,
+  deletedAt: r.deleted_at,
   createdAt: r.created_at,
   lastSignInAt: r.last_sign_in_at,
 });

@@ -4,6 +4,7 @@ import { useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { UserAvatar } from "@/components/shared/user-avatar";
+import { AccountStatusBadge } from "@/components/shared/account-status-badge";
 import { createClient } from "@/lib/supabase/client";
 import { formatKarachi } from "@/lib/i18n/format";
 import { cn } from "@/lib/utils";
@@ -45,7 +46,10 @@ export function ConversationList({ userId, conversations }: { userId: string; co
             <UserAvatar name={c.counterpartName} url={c.counterpartAvatarUrl} size="sm" />
             <div className="flex min-w-0 flex-1 flex-col">
               <div className="flex items-baseline justify-between gap-2">
-                <span className={cn("truncate", c.unread ? "font-semibold" : "font-medium")}>{c.counterpartName}</span>
+                <span className="flex min-w-0 items-center gap-2">
+                  <span className={cn("truncate", c.unread ? "font-semibold" : "font-medium")}>{c.counterpartName}</span>
+                  <AccountStatusBadge status={c.counterpartStatus} className="shrink-0" />
+                </span>
                 {c.lastMessageAt && (
                   <time dateTime={c.lastMessageAt} className="shrink-0 text-xs text-muted-foreground">
                     {formatKarachi(c.lastMessageAt, "d MMM, h:mm a")}

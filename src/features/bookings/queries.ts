@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { ACCOUNT_STATUS_COLUMNS, accountStatus, type AccountStatus } from "@/lib/account-status";
 import { avatarUrl } from "@/lib/supabase/public";
 import { requireUser } from "@/lib/auth/session";
 import type { EngagementType, PricingUnit } from "@/features/services/labels";
@@ -36,6 +37,8 @@ export type BookingSummary = {
   counterpartId: string;
   counterpartName: string;
   counterpartAvatarUrl: string | null;
+  /** "suspended" / "deleted" are shown next to the name. */
+  counterpartStatus: AccountStatus;
 };
 
 export type EmploymentTerms = {
@@ -110,15 +113,20 @@ type SummaryRow = {
   cities: { name: string } | null;
 };
 
-async function namesFor(ids: string[]): Promise<Map<string, { name: string; avatar: string | null }>> {
+type Person = { name: string; avatar: string | null; status: AccountStatus };
+
+async function namesFor(ids: string[]): Promise<Map<string, Person>> {
   if (!ids.length) return new Map();
   const supabase = await createClient();
   // RLS: only booking / conversation counterparts and public providers are readable.
-  const { data } = await supabase.from("profiles").select("id, display_name, avatar_path").in("id", [...new Set(ids)]);
-  return new Map((data ?? []).map((p) => [p.id, { name: p.display_name, avatar: avatarUrl(p.avatar_path) }]));
+  const { data } = await supabase
+    .from("profiles")
+    .select(`id, display_name, avatar_path, ${ACCOUNT_STATUS_COLUMNS}`)
+    .in("id", [...new Set(ids)]);
+  return new Map((data ?? []).map((p) => [p.id, { name: p.display_name, avatar: avatarUrl(p.avatar_path), status: accountStatus(p) }]));
 }
 
-function toSummary(r: SummaryRow, userId: string, names: Map<string, { name: string; avatar: string | null }>): BookingSummary {
+function toSummary(r: SummaryRow, userId: string, names: Map<string, Person>): BookingSummary {
   const counterpartId = r.customer_id === userId ? r.provider_id : r.customer_id;
   const who = names.get(counterpartId);
   return {
@@ -151,6 +159,7 @@ function toSummary(r: SummaryRow, userId: string, names: Map<string, { name: str
     counterpartId,
     counterpartName: who?.name ?? "GharSaathi user",
     counterpartAvatarUrl: who?.avatar ?? null,
+    counterpartStatus: who?.status ?? "active",
   };
 }
 

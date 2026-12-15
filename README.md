@@ -99,6 +99,7 @@ University semester project. Built with Next.js and Supabase (PostgreSQL).
 
 ### Accounts and roles
 - Sign up / sign in with email and password, 8-digit email codes, and password reset.
+- Sign-up refuses misspelt big-provider domains ("gmial.com"), disposable inboxes and domains that cannot receive mail (DNS MX check). The 8-digit code then proves the mailbox belongs to the person.
 - Five roles: `customer`, `house_helper`, `nurse`, `physiotherapist`, `admin`.
 - The admin role can never be chosen at sign-up. The database ignores role values sent from the browser.
 - English and Urdu interface (`/en/...`, `/ur/...`).
@@ -134,6 +135,8 @@ University semester project. Built with Next.js and Supabase (PostgreSQL).
 ### Admin dashboard
 - Users, identity verifications, credentials, police checks, services, listings, bookings, reports, reviews and the audit log.
 - Admins cannot approve their own verification. Every view of a private document is logged.
+- Admins can suspend an account for 1, 3, 7 or 30 days, until a chosen date, or until reinstated. The login is blocked for the same period and the person is signed out; other users see "Suspended account" (never the reason).
+- Admins can delete an account (typing its name to confirm). Open bookings and jobs are cancelled and the other people notified; personal data is erased and shared history is kept as "Deleted user". Admin accounts must lose the admin role first.
 
 ---
 

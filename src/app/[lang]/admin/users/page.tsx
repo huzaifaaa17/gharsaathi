@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "Users" };
 export default function UsersPage({ searchParams }: PageProps<"/[lang]/admin/users">) {
   return (
     <>
-      <PageHeader title="Users" description="Search accounts, manage roles and suspensions. CNIC numbers and documents are never shown here." />
+      <PageHeader title="Users" description="Search accounts, manage roles, suspensions and deletions. CNIC numbers and documents are never shown here." />
       <Suspense fallback={<PageLoading />}>
         <Users searchParams={searchParams} />
       </Suspense>
@@ -50,6 +50,7 @@ async function Users({ searchParams }: { searchParams: Promise<Record<string, st
             <NativeSelectOption value="">Any</NativeSelectOption>
             <NativeSelectOption value="active">Active</NativeSelectOption>
             <NativeSelectOption value="suspended">Suspended</NativeSelectOption>
+            <NativeSelectOption value="deleted">Deleted</NativeSelectOption>
           </NativeSelect>
         </FilterField>
       </FilterBar>
@@ -77,9 +78,14 @@ async function Users({ searchParams }: { searchParams: Promise<Record<string, st
                   <span className="block text-xs text-muted-foreground" dir="ltr">
                     {u.email}
                   </span>
-                  {u.suspendedAt && (
+                  {u.isSuspended && (
                     <Badge variant="destructive" className="mt-1">
-                      Suspended
+                      {u.suspendedUntil ? `Suspended until ${formatKarachi(u.suspendedUntil, "d MMM yyyy")}` : "Suspended"}
+                    </Badge>
+                  )}
+                  {u.deletedAt && (
+                    <Badge variant="outline" className="mt-1">
+                      Deleted
                     </Badge>
                   )}
                 </TableCell>

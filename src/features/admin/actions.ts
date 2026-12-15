@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/session";
 import { dbFailure, invalid, type ActionResult } from "@/lib/action-result";
 import type { AppRole } from "@/lib/auth/roles";
+import { groupFilesByBucket } from "@/features/account/schemas";
 import {
   cancelBookingSchema,
   categoryActiveSchema,
@@ -17,6 +18,11 @@ import {
   reviewHiddenSchema,
   setRoleSchema,
   suspendSchema,
+  suspendFormSchema,
+  suspensionEnd,
+  adminDeleteSchema,
+  type AdminDeleteInput,
+  type SuspendFormInput,
   type PaymentStatusInput,
   type ReasonInput,
   type ReportUpdateInput,
@@ -55,19 +61,83 @@ export async function setRoleAction(userId: string, role: AppRole, grant: boolea
   return { ok: true };
 }
 
-export async function setSuspendedAction(userId: string, suspend: boolean, input: ReasonInput): Promise<ActionResult> {
+/**
+ * Suspends an account for a period (or until reinstated). The database also
+ * bans the login for the same period and signs the person out everywhere.
+ */
+export async function suspendUserAction(userId: string, input: SuspendFormInput): Promise<ActionResult> {
   await requireRole(["admin"]);
-  const parsed = suspendSchema.safeParse({ userId, suspend, reason: input?.reason });
+  const ids = suspendSchema.safeParse({ userId, suspend: true, reason: input?.reason });
+  const form = suspendFormSchema.safeParse(input);
+  if (!form.success) return fieldErrors(form.error);
+  if (!ids.success) return fieldErrors(ids.error);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_set_suspended", {
+    p_user_id: ids.data.userId,
+    p_suspend: true,
+    p_reason: form.data.reason,
+    p_until: suspensionEnd(form.data) ?? undefined,
+  });
+  if (error) return dbFailure(error, { P0002: "User not found." });
+  refreshPerson(userId);
+  return { ok: true };
+}
+
+/** Ends a suspension early and lifts the login ban. */
+export async function reinstateUserAction(userId: string, input: ReasonInput): Promise<ActionResult> {
+  await requireRole(["admin"]);
+  const parsed = suspendSchema.safeParse({ userId, suspend: false, reason: input?.reason });
   if (!parsed.success) return fieldErrors(parsed.error);
   const supabase = await createClient();
   const { error } = await supabase.rpc("admin_set_suspended", {
     p_user_id: parsed.data.userId,
-    p_suspend: parsed.data.suspend,
+    p_suspend: false,
     p_reason: parsed.data.reason,
   });
-  if (error) return dbFailure(error);
-  refreshAdmin(`/admin/users/${userId}`);
+  if (error) return dbFailure(error, { P0002: "User not found." });
+  refreshPerson(userId);
   return { ok: true };
+}
+
+/**
+ * Deletes another person's account. The database function checks the admin,
+ * the typed name and the reason, cancels unfinished bookings and jobs
+ * (notifying the other side), erases personal data, closes the login and
+ * writes the audit entry. Files cannot be removed from SQL, so they are
+ * removed here with the admin's session (a Storage policy allows admins to
+ * delete files only in folders of deleted accounts).
+ */
+export async function adminDeleteAccountAction(userId: string, input: AdminDeleteInput): Promise<ActionResult> {
+  await requireRole(["admin"]);
+  const id = z.string().uuid().safeParse(userId);
+  const parsed = adminDeleteSchema.safeParse(input);
+  if (!parsed.success) return fieldErrors(parsed.error);
+  if (!id.success) return invalid({ confirmName: ["Invalid account."] });
+  const supabase = await createClient();
+  const { data: files, error } = await supabase.rpc("admin_delete_account", {
+    p_user_id: id.data,
+    p_confirm_name: parsed.data.confirmName,
+    p_reason: parsed.data.reason,
+  });
+  if (error) return dbFailure(error, { P0002: "User not found." });
+
+  // Best effort: the account is already deleted; a file that could not be
+  // removed stays in a private bucket that only admins can read.
+  for (const [bucket, paths] of groupFilesByBucket(files ?? [])) {
+    const { error: removeError } = await supabase.storage.from(bucket).remove(paths);
+    if (removeError) console.error("Admin account deletion: could not remove files", bucket, paths.length);
+  }
+  refreshPerson(userId);
+  revalidatePath("/admin/bookings");
+  return { ok: true };
+}
+
+/** A person's status changed: refresh admin pages and the places others see them. */
+function refreshPerson(userId: string) {
+  refreshAdmin(`/admin/users/${userId}`, "/admin/users");
+  revalidatePath(`/providers/${userId}`);
+  revalidatePath("/find", "layout");
+  updateTag("featured-providers");
 }
 
 export async function revokeIdentityAction(userId: string, input: ReasonInput): Promise<ActionResult> {

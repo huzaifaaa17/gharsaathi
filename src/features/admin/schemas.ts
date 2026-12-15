@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { Constants, type Enums } from "@/types/database";
 import { APP_ROLES, type AppRole } from "@/lib/auth/roles";
+import { isLocalDateTime, karachiLocalToIso } from "@/lib/time";
 
 /**
  * Admin input rules. Pure module: used by the forms for instant feedback and
@@ -44,7 +45,66 @@ export const setRoleSchema = z.object({
   reason: reasonField,
 });
 
+// ---------------------------------------------------------------------------
+// Suspension: a duration or a custom end (Pakistan time), or until reinstated.
+// ---------------------------------------------------------------------------
+export const SUSPENSION_DURATIONS = ["1d", "3d", "7d", "30d", "custom", "indefinite"] as const;
+export type SuspensionDuration = (typeof SUSPENSION_DURATIONS)[number];
+export const SUSPENSION_DURATION_LABELS: Record<SuspensionDuration, string> = {
+  "1d": "1 day",
+  "3d": "3 days",
+  "7d": "7 days",
+  "30d": "30 days",
+  custom: "Until a date I choose",
+  indefinite: "Until an admin reinstates",
+};
+const DURATION_DAYS: Partial<Record<SuspensionDuration, number>> = { "1d": 1, "3d": 3, "7d": 7, "30d": 30 };
+/** Same limit as the database (admin_set_suspended). */
+export const MAX_SUSPENSION_DAYS = 5 * 365;
+
+/** The form: reason, duration and (for "custom") a Karachi date-time "YYYY-MM-DDTHH:mm". */
+export const suspendFormSchema = z
+  .object({
+    reason: reasonField,
+    duration: z.enum(SUSPENSION_DURATIONS, { message: "Choose how long." }),
+    until: z.string().trim().optional(),
+  })
+  .superRefine((v, ctx) => {
+    if (v.duration !== "custom") return;
+    const end = v.until && isLocalDateTime(v.until) ? safeKarachiIso(v.until) : null;
+    if (!end) {
+      ctx.addIssue({ code: "custom", path: ["until"], message: "Choose the date and time the suspension ends." });
+      return;
+    }
+    const ms = Date.parse(end) - Date.now();
+    if (ms <= 5 * 60_000) ctx.addIssue({ code: "custom", path: ["until"], message: "The end must be in the future." });
+    else if (ms > MAX_SUSPENSION_DAYS * 86_400_000) ctx.addIssue({ code: "custom", path: ["until"], message: "Suspensions can last at most 5 years." });
+  });
+export type SuspendFormInput = z.input<typeof suspendFormSchema>;
+
+function safeKarachiIso(local: string): string | null {
+  try {
+    return karachiLocalToIso(local);
+  } catch {
+    return null;
+  }
+}
+
+/** The end instant (ISO) for a validated form, or null for "until reinstated". */
+export function suspensionEnd(v: z.output<typeof suspendFormSchema>, now: number = Date.now()): string | null {
+  if (v.duration === "indefinite") return null;
+  if (v.duration === "custom") return safeKarachiIso(v.until ?? "");
+  return new Date(now + (DURATION_DAYS[v.duration] ?? 1) * 86_400_000).toISOString();
+}
+
 export const suspendSchema = z.object({ userId: uuid, suspend: z.boolean(), reason: reasonField });
+
+/** Admin account deletion: the account name typed to confirm, plus a reason for the audit log. */
+export const adminDeleteSchema = z.object({
+  confirmName: z.string().trim().min(1, "Type the account name to confirm.").max(100),
+  reason: reasonField,
+});
+export type AdminDeleteInput = z.input<typeof adminDeleteSchema>;
 export const listingBlockSchema = z.object({ providerId: uuid, block: z.boolean(), reason: reasonField });
 export const serviceDisableSchema = z.object({ serviceId: uuid, disable: z.boolean(), reason: reasonField });
 export const reviewHiddenSchema = z.object({ reviewId: uuid, hidden: z.boolean(), reason: reasonField });
@@ -87,7 +147,7 @@ export function parsePage(raw: Raw): number {
   return Number.isFinite(n) && n >= 1 && n <= 10_000 ? n : 1;
 }
 
-export const USER_STATUSES = ["active", "suspended"] as const;
+export const USER_STATUSES = ["active", "suspended", "deleted"] as const;
 export function parseUserFilters(raw: Raw) {
   return {
     q: first(raw.q)?.slice(0, 100),

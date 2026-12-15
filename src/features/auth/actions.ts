@@ -10,6 +10,7 @@ import { dbFailure, failure, type ActionResult } from "@/lib/action-result";
 import { PHONE_AUTH_ENABLED, authConfirmUrl } from "./config";
 import { clearPendingOtp, getPendingOtp, rememberPendingOtp } from "./pending-otp";
 import { landingPath } from "./landing";
+import { checkEmailDomain } from "./email-domain";
 import {
   emailOtpLoginSchema,
   forgotPasswordSchema,
@@ -52,6 +53,11 @@ export async function signUpAction(input: SignupInput): Promise<AuthActionResult
   const parsed = signupSchema.safeParse(input);
   if (!parsed.success) return fail("generic", parsed.error.flatten().fieldErrors);
   const { email, password, displayName, phone, role } = parsed.data;
+
+  // Refuse typos, disposable inboxes and domains that cannot receive mail
+  // before a code is sent. The code itself still proves the mailbox is theirs.
+  const emailCheck = await checkEmailDomain(email);
+  if (!emailCheck.ok) return fail("generic", { email: [emailCheck.message] });
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
@@ -98,7 +104,7 @@ export async function signInWithPasswordAction(input: PasswordLoginInput): Promi
     }
     const key = mapAuthError(error);
     // Same message for "no such user" and "wrong password".
-    return fail(key === "rateLimited" ? key : "invalidCredentials");
+    return fail(key === "rateLimited" || key === "accountSuspended" ? key : "invalidCredentials");
   }
   redirect(await landingPath(next));
 }

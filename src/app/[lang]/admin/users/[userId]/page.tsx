@@ -11,7 +11,9 @@ import { AuditTable, Facts, Section } from "@/features/admin/components/admin-ui
 import { ReasonForm } from "@/features/admin/components/reason-form";
 import { RoleForm } from "@/features/admin/components/role-form";
 import { ServiceTable } from "@/features/admin/components/service-table";
-import { revokeIdentityAction, setListingBlockedAction, setSuspendedAction } from "@/features/admin/actions";
+import { reinstateUserAction, revokeIdentityAction, setListingBlockedAction } from "@/features/admin/actions";
+import { SuspendForm } from "@/features/admin/components/suspend-form";
+import { AdminDeleteForm } from "@/features/admin/components/admin-delete-form";
 import { getUserDetail } from "@/features/admin/queries";
 import { IDENTITY_STATUS_LABELS, ROLE_LABELS } from "@/features/admin/schemas";
 import { IDENTITY_REJECTION_REASONS } from "@/features/verification/schemas";
@@ -50,7 +52,8 @@ async function UserDetail({ params }: { params: PageProps<"/[lang]/admin/users/[
                 {ROLE_LABELS[r]}
               </Badge>
             ))}
-            {u.suspendedAt && <Badge variant="destructive">Suspended</Badge>}
+            {u.deletedAt && <Badge variant="outline">Deleted</Badge>}
+            {u.isSuspended && <Badge variant="destructive">Suspended</Badge>}
           </span>
         }
         actions={
@@ -129,28 +132,32 @@ async function UserDetail({ params }: { params: PageProps<"/[lang]/admin/users/[
         )}
       </Section>
 
-      <Section title={u.suspendedAt ? "Suspended" : "Suspension"}>
-        {u.suspendedAt ? (
-          <>
-            <Alert variant="destructive">
-              <AlertDescription>
-                Suspended {formatKarachi(u.suspendedAt)}. Reason: {u.suspensionReason ?? "—"}
-              </AlertDescription>
-            </Alert>
-            <ReasonForm action={setSuspendedAction.bind(null, u.id, false)} submitLabel="Reinstate account" success="Account reinstated." />
-          </>
-        ) : isSelf ? (
-          <p className="text-sm text-muted-foreground">You cannot suspend your own account.</p>
-        ) : (
-          <ReasonForm
-            action={setSuspendedAction.bind(null, u.id, true)}
-            submitLabel="Suspend account"
-            variant="destructive"
-            success="Account suspended."
-            confirm={`Suspend ${u.displayName}? They will not be able to book, message or appear in search.`}
-          />
-        )}
-      </Section>
+      {u.deletedAt ? (
+        <Alert>
+          <AlertDescription>
+            This account was deleted on {formatKarachi(u.deletedAt)}. Personal data was erased; past bookings, chats, reviews and reports are kept as
+            &ldquo;Deleted user&rdquo;.
+          </AlertDescription>
+        </Alert>
+      ) : (
+        <Section title={u.isSuspended ? "Suspended" : "Suspension"}>
+          {u.isSuspended && u.suspendedAt ? (
+            <>
+              <Alert variant="destructive">
+                <AlertDescription>
+                  Suspended {formatKarachi(u.suspendedAt)}, {u.suspendedUntil ? `until ${formatKarachi(u.suspendedUntil)}` : "until an admin reinstates"}.
+                  Reason: {u.suspensionReason ?? "—"}
+                </AlertDescription>
+              </Alert>
+              <ReasonForm action={reinstateUserAction.bind(null, u.id)} submitLabel="Reinstate account now" success="Account reinstated." />
+            </>
+          ) : isSelf ? (
+            <p className="text-sm text-muted-foreground">You cannot suspend your own account.</p>
+          ) : (
+            <SuspendForm userId={u.id} name={u.displayName} />
+          )}
+        </Section>
+      )}
 
       {u.listing && (
         <Section title="Marketplace listing">
@@ -182,12 +189,30 @@ async function UserDetail({ params }: { params: PageProps<"/[lang]/admin/users/[
       )}
 
       <Section title="Roles">
-        <RoleForm userId={u.id} roles={u.roles} isSelf={isSelf} />
+        {u.deletedAt ? <p className="text-sm text-muted-foreground">Deleted accounts have no roles.</p> : <RoleForm userId={u.id} roles={u.roles} isSelf={isSelf} />}
         <p className="text-xs text-muted-foreground">
           Roles never come from the browser: they are stored in the database and only admins can change them. A nurse or physiotherapist role does not allow
           publishing healthcare services until credentials are approved.
         </p>
       </Section>
+
+      {!u.deletedAt && !isSelf && (
+        <Section title="Delete account">
+          {u.roles.includes("admin") ? (
+            <p className="text-sm text-muted-foreground">Remove the admin role before deleting an admin account.</p>
+          ) : (
+            <details className="rounded-2xl border border-destructive/40 bg-card p-5 shadow-sm">
+              <summary className="cursor-pointer font-medium text-destructive">Delete this account permanently</summary>
+              <p className="my-3 text-sm text-muted-foreground">
+                Erases name, phone, CNIC records, documents, addresses and the login. Pending and confirmed bookings, open job posts and applications
+                are cancelled and the other people notified. Past bookings, chats, reviews and reports are kept as &ldquo;Deleted user&rdquo;. To stop
+                someone temporarily, suspend them instead.
+              </p>
+              <AdminDeleteForm userId={u.id} name={u.displayName} />
+            </details>
+          )}
+        </Section>
+      )}
 
       <Section title="Admin actions on this account">
         <AuditTable rows={u.audit} showTarget={false} />

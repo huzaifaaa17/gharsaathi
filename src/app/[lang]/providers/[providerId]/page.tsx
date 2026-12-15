@@ -11,7 +11,8 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { formatKarachi } from "@/lib/i18n/format";
 import { earliestBookableStart, formatDuration } from "@/lib/time";
 import { ENGAGEMENT_LABELS, formatRate } from "@/features/services/labels";
-import { getPublicProvider, isFavourite, type PublicProvider } from "@/features/marketplace/queries";
+import { getProviderAccountStatus, getPublicProvider, isFavourite, type PublicProvider } from "@/features/marketplace/queries";
+import { AccountStatusBadge } from "@/components/shared/account-status-badge";
 import { Stars, VerificationBadges } from "@/features/marketplace/components/verification-badges";
 import { AvailabilityCalendar } from "@/features/marketplace/components/availability-calendar";
 import { ApprovedCredentials } from "@/features/credentials/components/approved-credentials";
@@ -64,7 +65,11 @@ async function viewerFor(providerId: string): Promise<{ viewer: Viewer; userId: 
 async function Profile({ params }: { params: Params }) {
   const { providerId } = await params;
   const p = await getPublicProvider(providerId);
-  if (!p) notFound();
+  if (!p) {
+    const status = await getProviderAccountStatus(providerId);
+    if (!status) notFound();
+    return <UnavailableProvider status={status} />;
+  }
   const [{ viewer, userId }, specialties, contact] = await Promise.all([viewerFor(p.id), getSpecialties(), getContactState(p.id)]);
   const firstName = p.name.split(" ")[0];
   const saved = viewer.kind === "customer" || viewer.kind === "unverified" ? await isFavourite(p.id, userId) : false;
@@ -228,5 +233,27 @@ function Services({ p }: { p: PublicProvider }) {
         </ul>
       )}
     </section>
+  );
+}
+
+/** A provider who was suspended or deleted: say so instead of "page not found". */
+function UnavailableProvider({ status }: { status: "suspended" | "deleted" }) {
+  return (
+    <Card className="mx-auto w-full max-w-xl">
+      <CardHeader className="gap-3">
+        <AccountStatusBadge status={status} className="w-fit" />
+        <CardTitle>{status === "suspended" ? "This account is suspended" : "This account has been deleted"}</CardTitle>
+        <CardDescription>
+          {status === "suspended"
+            ? "GharSaathi has suspended this provider. They cannot be booked or messaged while the suspension lasts."
+            : "This provider is no longer on GharSaathi."}
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Link href="/find" className="text-primary underline-offset-4 hover:underline">
+          Find another provider
+        </Link>
+      </CardContent>
+    </Card>
   );
 }

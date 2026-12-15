@@ -475,14 +475,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "area_id": number | null,"area_name": string | null,"avatar_path": string | null,"city_id": number | null,"created_at": string,"deleted_at": string | null,"display_name": string,"id": string,"locale": Database["public"]['Enums']["app_locale"],"suspended_at": string | null,"suspension_reason": string | null,"updated_at": string
+                    "area_id": number | null,"area_name": string | null,"avatar_path": string | null,"city_id": number | null,"created_at": string,"deleted_at": string | null,"display_name": string,"id": string,"locale": Database["public"]['Enums']["app_locale"],"suspended_at": string | null,"suspended_until": string | null,"suspension_reason": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "area_id"?: number | null,"area_name"?: string | null,"avatar_path"?: string | null,"city_id"?: number | null,"created_at"?: string,"deleted_at"?: string | null,"display_name": string,"id": string,"locale"?: Database["public"]['Enums']["app_locale"],"suspended_at"?: string | null,"suspension_reason"?: string | null,"updated_at"?: string
+                    "area_id"?: number | null,"area_name"?: string | null,"avatar_path"?: string | null,"city_id"?: number | null,"created_at"?: string,"deleted_at"?: string | null,"display_name": string,"id": string,"locale"?: Database["public"]['Enums']["app_locale"],"suspended_at"?: string | null,"suspended_until"?: string | null,"suspension_reason"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "area_id"?: number | null,"area_name"?: string | null,"avatar_path"?: string | null,"city_id"?: number | null,"created_at"?: string,"deleted_at"?: string | null,"display_name"?: string,"id"?: string,"locale"?: Database["public"]['Enums']["app_locale"],"suspended_at"?: string | null,"suspension_reason"?: string | null,"updated_at"?: string
+                    "area_id"?: number | null,"area_name"?: string | null,"avatar_path"?: string | null,"city_id"?: number | null,"created_at"?: string,"deleted_at"?: string | null,"display_name"?: string,"id"?: string,"locale"?: Database["public"]['Enums']["app_locale"],"suspended_at"?: string | null,"suspended_until"?: string | null,"suspension_reason"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -710,9 +710,14 @@ isOneToOne: false
             "admin_cancel_booking":
 { Args: { "p_booking_id": string,"p_reason": string }; Returns: undefined
                            },
+"admin_delete_account":
+{ Args: { "p_confirm_name": string,"p_reason": string,"p_user_id": string }; Returns: {
+              "bucket_id": string,"path": string
+            }[]
+                           },
 "admin_list_users":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_role"?: Database["public"]['Enums']["app_role"],"p_search"?: string,"p_status"?: string,"p_user_id"?: string }; Returns: {
-              "created_at": string,"display_name": string,"email": string,"id": string,"identity_status": Database["public"]['Enums']["verification_status"],"last_sign_in_at": string,"phone": string,"roles": (Database["public"]['Enums']["app_role"])[],"suspended_at": string,"suspension_reason": string,"total_count": number
+              "created_at": string,"deleted_at": string,"display_name": string,"email": string,"id": string,"identity_status": Database["public"]['Enums']["verification_status"],"is_suspended": boolean,"last_sign_in_at": string,"phone": string,"roles": (Database["public"]['Enums']["app_role"])[],"suspended_at": string,"suspended_until": string,"suspension_reason": string,"total_count": number
             }[]
                            },
 "admin_log_document_access":
@@ -755,7 +760,7 @@ isOneToOne: false
 { Args: { "p_disable": boolean,"p_reason": string,"p_service_id": string }; Returns: undefined
                            },
 "admin_set_suspended":
-{ Args: { "p_reason": string,"p_suspend": boolean,"p_user_id": string }; Returns: undefined
+{ Args: { "p_reason": string,"p_suspend": boolean,"p_until"?: string,"p_user_id": string }; Returns: undefined
                            },
 "admin_update_report":
 { Args: { "p_note": string,"p_report_id": string,"p_status": Database["public"]['Enums']["report_status"] }; Returns: undefined
@@ -797,6 +802,9 @@ isOneToOne: false
                            },
 "expire_stale_bookings":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"get_account_status":
+{ Args: { "p_user_id": string }; Returns: string
                            },
 "get_my_blocks":
 { Args: Record<PropertyKey, never>; Returns: {

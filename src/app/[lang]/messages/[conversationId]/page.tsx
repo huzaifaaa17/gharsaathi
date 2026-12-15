@@ -4,6 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageLoading } from "@/components/shared/page-loading";
 import { UserAvatar } from "@/components/shared/user-avatar";
+import { AccountStatusBadge } from "@/components/shared/account-status-badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { requireUser } from "@/lib/auth/session";
 import { getConversation } from "@/features/messaging/queries";
 import { ChatThread } from "@/features/messaging/components/chat-thread";
@@ -45,12 +47,20 @@ async function Conversation({ params }: { params: PageProps<"/[lang]/messages/[c
     <>
       <header className="flex flex-wrap items-center gap-3">
         <UserAvatar name={name} url={conversation.counterpartAvatarUrl} />
-        <h1 className="min-w-0 flex-1 text-xl font-semibold">{name}</h1>
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+          <h1 className="min-w-0 text-xl font-semibold">{name}</h1>
+          <AccountStatusBadge status={conversation.counterpartStatus} />
+        </div>
         <div className="flex flex-wrap gap-1">
           <ReportDialog subject={{ reportedUserId: conversation.counterpartId }} label="Report" title={`Report ${name}`} defaultReason="harassment" />
           <BlockUserButton userId={conversation.counterpartId} name={name} blocked={contact.iBlocked} />
         </div>
       </header>
+      {conversation.counterpartStatus === "suspended" && (
+        <Alert>
+          <AlertDescription>This account is suspended by GharSaathi. {name} cannot reply until the suspension ends.</AlertDescription>
+        </Alert>
+      )}
       <SafetyNotice />
       <ChatThread
         conversationId={conversation.id}

@@ -118,6 +118,16 @@ export async function getFeaturedProviders(limit = 6): Promise<ProviderCard[]> {
   return results.slice(0, limit);
 }
 
+/**
+ * Why a provider profile is not public: "suspended" or "deleted", or null
+ * (unknown id, unlisted, or not a provider). Status only, never dates or reasons.
+ */
+export async function getProviderAccountStatus(id: string): Promise<"suspended" | "deleted" | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const { data } = await createPublicClient().rpc("get_account_status", { p_user_id: id });
+  return data === "suspended" || data === "deleted" ? data : null;
+}
+
 export async function getPublicProvider(id: string): Promise<PublicProvider | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const supabase = createPublicClient();

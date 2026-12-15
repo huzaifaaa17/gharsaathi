@@ -10,7 +10,8 @@ export type AuthErrorKey =
   | "emailInUse"
   | "phoneDisabled"
   | "sessionExpired"
-  | "reauthRequired";
+  | "reauthRequired"
+  | "accountSuspended";
 
 export type AuthActionResult =
   | { ok: true }
@@ -44,6 +45,8 @@ export function mapAuthError(error: Pick<AuthError, "code" | "status">): AuthErr
       return "sessionExpired";
     case "reauthentication_needed":
       return "reauthRequired";
+    case "user_banned":
+      return "accountSuspended";
   }
   return error.status === 429 ? "rateLimited" : "generic";
 }

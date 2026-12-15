@@ -55,7 +55,8 @@ export function SignupForm({ dict, errors }: Props) {
         router.push("/verify-otp");
         return;
       }
-      setFormError(errors[result.error]);
+      // Field problems are shown on the field itself; only other errors get the banner.
+      setFormError(result.fieldErrors ? null : errors[result.error]);
       for (const [name, messages] of Object.entries(result.fieldErrors ?? {})) {
         if (messages?.[0]) form.setError(name as keyof SignupInput, { message: messages[0] });
       }

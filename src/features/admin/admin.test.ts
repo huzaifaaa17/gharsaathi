@@ -10,8 +10,12 @@ import {
   reportUpdateSchema,
   setRoleSchema,
   suspendSchema,
+  suspendFormSchema,
+  suspensionEnd,
+  adminDeleteSchema,
   toQuery,
 } from "./schemas";
+import { isoToKarachiLocal } from "@/lib/time";
 
 const ID = "b0000000-0000-4000-8000-000000000002";
 
@@ -54,7 +58,7 @@ describe("report updates", () => {
 
 describe("URL filters", () => {
   it("ignores unknown values instead of failing", () => {
-    expect(parseUserFilters({ role: "superadmin", status: "deleted", page: "-3" })).toEqual({ q: undefined, role: undefined, status: undefined, page: 1 });
+    expect(parseUserFilters({ role: "superadmin", status: "banned", page: "-3" })).toEqual({ q: undefined, role: undefined, status: undefined, page: 1 });
   });
   it("keeps valid values", () => {
     expect(parseUserFilters({ q: " ayesha ", role: "nurse", status: "suspended", page: "2" })).toEqual({
@@ -103,5 +107,44 @@ describe("audit summaries", () => {
     expect(auditTargetHref({ targetTable: "profiles", targetId: ID })).toBe(`/admin/users/${ID}`);
     expect(auditTargetHref({ targetTable: "bookings", targetId: ID })).toBe(`/admin/bookings/${ID}`);
     expect(auditTargetHref({ targetTable: "provider_services", targetId: ID })).toBeNull();
+  });
+});
+
+describe("timed suspension", () => {
+  const NOW = Date.parse("2026-12-16T07:00:00Z");
+  it("turns a preset duration into an end time", () => {
+    const v = suspendFormSchema.parse({ reason: "Repeated no-shows", duration: "7d" });
+    expect(suspensionEnd(v, NOW)).toBe("2026-12-23T07:00:00.000Z");
+  });
+  it("has no end for 'until reinstated'", () => {
+    expect(suspensionEnd(suspendFormSchema.parse({ reason: "Repeated no-shows", duration: "indefinite" }), NOW)).toBeNull();
+  });
+  it("reads a custom end as Pakistan time", () => {
+    const v = suspendFormSchema.parse({ reason: "Repeated no-shows", duration: "custom", until: isoToKarachiLocal(new Date(Date.now() + 3 * 86_400_000)) });
+    const end = suspensionEnd(v)!;
+    expect(isoToKarachiLocal(end)).toBe(v.until);
+  });
+  it("needs a future custom end within 5 years", () => {
+    const past = isoToKarachiLocal(new Date(Date.now() - 3_600_000));
+    const far = isoToKarachiLocal(new Date(Date.now() + 6 * 365 * 86_400_000));
+    expect(suspendFormSchema.safeParse({ reason: "Repeated no-shows", duration: "custom" }).success).toBe(false);
+    expect(suspendFormSchema.safeParse({ reason: "Repeated no-shows", duration: "custom", until: "next week" }).success).toBe(false);
+    expect(suspendFormSchema.safeParse({ reason: "Repeated no-shows", duration: "custom", until: past }).success).toBe(false);
+    expect(suspendFormSchema.safeParse({ reason: "Repeated no-shows", duration: "custom", until: far }).success).toBe(false);
+  });
+  it("only knows the listed durations and still needs a reason", () => {
+    expect(suspendFormSchema.safeParse({ reason: "Repeated no-shows", duration: "1y" }).success).toBe(false);
+    expect(suspendFormSchema.safeParse({ reason: "", duration: "1d" }).success).toBe(false);
+  });
+});
+
+describe("admin account deletion", () => {
+  it("needs the typed name and a reason", () => {
+    expect(adminDeleteSchema.safeParse({ confirmName: "", reason: "Fake identity documents" }).success).toBe(false);
+    expect(adminDeleteSchema.safeParse({ confirmName: "Dana", reason: "no" }).success).toBe(false);
+    expect(adminDeleteSchema.safeParse({ confirmName: " Dana ", reason: "Fake identity documents" }).data?.confirmName).toBe("Dana");
+  });
+  it("can filter the directory by deleted accounts", () => {
+    expect(parseUserFilters({ status: "deleted" }).status).toBe("deleted");
   });
 });

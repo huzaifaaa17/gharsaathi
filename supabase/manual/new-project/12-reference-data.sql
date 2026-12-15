@@ -1,4 +1,4 @@
--- GharSaathi NEW PROJECT setup, file 11 of 11: reference data (cities and areas only).
+-- GharSaathi NEW PROJECT setup, file 12 of 12: reference data (cities and areas only).
 -- No people, no test accounts. Safe to re-run (on conflict do nothing).
 
 -- Cities and areas ------------------------------------------------------------

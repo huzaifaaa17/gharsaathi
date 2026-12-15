@@ -4,6 +4,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/shared/dashboard-shell";
 import { UserAvatar } from "@/components/shared/user-avatar";
+import { AccountStatusBadge } from "@/components/shared/account-status-badge";
 import { requireUser } from "@/lib/auth/session";
 import { formatKarachi, formatPKR } from "@/lib/i18n/format";
 import { earliestBookableStart, formatDuration } from "@/lib/time";
@@ -92,7 +93,10 @@ export async function BookingDetailView({ bookingId, role }: { bookingId: string
             <div className="flex items-center gap-3">
               <UserAvatar name={b.counterpartName} url={b.counterpartAvatarUrl} />
               <div className="flex flex-col">
-                <span className="font-medium">{b.counterpartName}</span>
+                <span className="flex flex-wrap items-center gap-2">
+                  <span className="font-medium">{b.counterpartName}</span>
+                  <AccountStatusBadge status={b.counterpartStatus} />
+                </span>
                 {role === "customer" && (
                   <Link href={`/providers/${b.providerId}`} className="text-sm text-primary underline-offset-4 hover:underline">
                     View profile

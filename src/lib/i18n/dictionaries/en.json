@@ -110,7 +110,8 @@
     "emailInUse": "An account with this email already exists. Log in or reset your password.",
     "phoneDisabled": "Phone sign-in is not available yet. Please use your email.",
     "sessionExpired": "Your session has expired. Please start again.",
-    "reauthRequired": "Please log in again before changing your password."
+    "reauthRequired": "Please log in again before changing your password.",
+    "accountSuspended": "This account is suspended, so you cannot sign in until the suspension ends. If you think this is a mistake, contact GharSaathi support."
   },
   "language": {
     "label": "Language",

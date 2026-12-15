@@ -2,12 +2,15 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { avatarUrl } from "@/lib/supabase/public";
 import { requireUser } from "@/lib/auth/session";
+import { ACCOUNT_STATUS_COLUMNS, accountStatus, type AccountStatus } from "@/lib/account-status";
 
 export type ConversationSummary = {
   id: string;
   counterpartId: string;
   counterpartName: string;
   counterpartAvatarUrl: string | null;
+  /** "suspended" / "deleted" are shown next to the name. */
+  counterpartStatus: AccountStatus;
   /** Whether I am the customer in this conversation. */
   iAmCustomer: boolean;
   lastMessageAt: string | null;
@@ -60,7 +63,7 @@ export async function listConversations(): Promise<ConversationSummary[]> {
   const list = rows ?? [];
   const other = list.map((c) => (c.customer_id === user.id ? c.provider_id : c.customer_id));
   const { data: profiles } = other.length
-    ? await supabase.from("profiles").select("id, display_name, avatar_path").in("id", [...new Set(other)])
+    ? await supabase.from("profiles").select(`id, display_name, avatar_path, ${ACCOUNT_STATUS_COLUMNS}`).in("id", [...new Set(other)])
     : { data: [] };
   const names = new Map((profiles ?? []).map((p) => [p.id, p]));
   const unreadBy = new Map((unread ?? []).map((u) => [u.conversation_id, u.unread]));
@@ -71,6 +74,7 @@ export async function listConversations(): Promise<ConversationSummary[]> {
       counterpartId: other[i]!,
       counterpartName: p?.display_name ?? "GharSaathi user",
       counterpartAvatarUrl: avatarUrl(p?.avatar_path),
+      counterpartStatus: accountStatus(p),
       iAmCustomer: c.customer_id === user.id,
       lastMessageAt: c.last_message_at,
       lastMessagePreview: c.last_message_preview,
@@ -109,7 +113,7 @@ export async function getConversation(id: string): Promise<ConversationView | nu
   const iAmCustomer = c.customer_id === user.id;
   const otherId = iAmCustomer ? c.provider_id : c.customer_id;
   const [{ data: p }, { data: msgs }] = await Promise.all([
-    supabase.from("profiles").select("display_name, avatar_path").eq("id", otherId).maybeSingle(),
+    supabase.from("profiles").select(`display_name, avatar_path, ${ACCOUNT_STATUS_COLUMNS}`).eq("id", otherId).maybeSingle(),
     supabase
       .from("messages")
       .select(MESSAGE_SELECT)
@@ -124,6 +128,7 @@ export async function getConversation(id: string): Promise<ConversationView | nu
       counterpartId: otherId,
       counterpartName: p?.display_name ?? "GharSaathi user",
       counterpartAvatarUrl: avatarUrl(p?.avatar_path),
+      counterpartStatus: accountStatus(p),
       iAmCustomer,
       lastMessageAt: c.last_message_at,
       lastMessagePreview: c.last_message_preview,

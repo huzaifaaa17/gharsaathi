@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { EmailCheck } from "./email-domain";
 
 // --- Mocks -------------------------------------------------------------------------
 vi.mock("server-only", () => ({}));
@@ -46,6 +47,10 @@ vi.mock("./landing", async () => {
   const { safeNextPath } = await import("./schemas");
   return { landingPath: async (next?: string | null) => safeNextPath(next) };
 });
+
+// The DNS-based email check is tested in email-domain.test.ts; here it passes unless a test says otherwise.
+const checkEmailDomain = vi.fn<(email: string) => Promise<EmailCheck>>(async () => ({ ok: true }));
+vi.mock("./email-domain", () => ({ checkEmailDomain: (email: string) => checkEmailDomain(email) }));
 
 import * as actions from "./actions";
 
@@ -140,6 +145,15 @@ describe("signUpAction", () => {
     auth.signUp.mockResolvedValue(authError("over_email_send_rate_limit", 429));
     expect(await actions.signUpAction(signup)).toEqual({ ok: false, error: "rateLimited" });
   });
+
+  it("refuses an email that cannot receive mail before any code is sent", async () => {
+    checkEmailDomain.mockResolvedValueOnce({ ok: false, reason: "disposable", message: "Temporary or disposable email addresses are not accepted." });
+    const result = await actions.signUpAction({ ...signup, email: "x@mailinator.com" });
+    expect(result).toEqual({ ok: false, error: "generic", fieldErrors: { email: ["Temporary or disposable email addresses are not accepted."] } });
+    expect(checkEmailDomain).toHaveBeenCalledWith("x@mailinator.com");
+    expect(auth.signUp).not.toHaveBeenCalled();
+    expect(pending()).toBeNull();
+  });
 });
 
 // --- Sign in -------------------------------------------------------------------------
@@ -165,6 +179,11 @@ describe("signInWithPasswordAction", () => {
       ok: false,
       error: "invalidCredentials",
     });
+  });
+
+  it("tells a suspended person their account is suspended", async () => {
+    auth.signInWithPassword.mockResolvedValue(authError("user_banned"));
+    expect(await actions.signInWithPasswordAction({ email: "a@b.co", password: "x" })).toEqual({ ok: false, error: "accountSuspended" });
   });
 
   it("sends a fresh confirmation code to an unconfirmed account", async () => {
